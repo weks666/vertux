@@ -27,7 +27,8 @@ const PATHS = {
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/>',
   cube: '<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5M12 12v10m-5-17 10 6"/>',
   diamond: '<path d="m7 3-5 6 10 13L22 9l-5-6H7Z"/><path d="M2 9h20M7 3l5 19L17 3M7 3l5 6 5-6"/>',
-  crown: '<path d="m3 7 5 4 4-7 4 7 5-4-3 13H6L3 7Z"/>'
+  crown: '<path d="m3 7 5 4 4-7 4 7 5-4-3 13H6L3 7Z"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.6-4M4 13a8 8 0 0 0 14.6 4M4 4v4h4M20 20v-4h-4"/>'
 };
 const ic = (name, cls = '') => `<svg class="iv-i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
 const info = (ru, en) => `<button class="iv-info" type="button" aria-label="Подсказка" data-nx-aria-en="Details" data-tip="${esc(ru)}" data-tip-en="${esc(en)}">i</button>`;
@@ -35,7 +36,7 @@ const btn = (href, ru, en, kind = '', icon = 'go', attrs = '') => `<a class="iv-
 const demoBtn = (ru, en, kind = 'primary', screen = '') => `<a class="iv-btn iv-btn-${kind}" href="#demo" data-open-demo${screen ? `="${screen}"` : ''}>${kind === 'primary' ? '' : ic('play')}${tr(ru, en)}${kind === 'primary' ? ic('go', 'iv-i-go') : ''}</a>`;
 
 const CUR = '<svg class="film-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L9.6 19z"/></svg><span class="film-ripple" aria-hidden="true"></span>';
-const film = (key, cap = ['Новый вид Invest · учебные данные', 'New Invest look · sample data'], min = '') =>
+const film = (key, cap = ['Учебные данные', 'Sample data'], min = '') =>
   `<div class="film" data-film="${key}"${min ? ` data-film-min="${min}"` : ''}><div class="film-vp"><div class="film-cam" style="width:1440px;height:900px"><div class="film-scr"></div>${CUR}</div><div class="film-cut on"></div><span class="film-cap">${tr(...cap)}</span></div></div>`;
 
 // Broker list confirmed by the owner on 30.11.2026: T-Investments is available;
@@ -65,7 +66,7 @@ function hero() {
     <p class="iv-lead iv-rv" style="--i:2">${tr('Что изменилось, из чего сложился результат и что держать в поле зрения. Ваши счета, аналитика и план — в Invest Workspace.', 'What changed, what drove your return, and what to keep in view. Your accounts, analytics and plans in Invest Workspace.')}</p>
     <div class="iv-actions iv-rv" style="--i:3">${demoBtn('Попробовать демо', 'Try the demo')}${btn('pricing.html', 'Выбрать тариф', 'View plans', '', 'none')}</div>
   </div>
-  <div class="iv-trailer iv-rv" style="--i:4" id="demo">${film('tour', undefined, '0.1')}<button class="iv-trailer-open" type="button" data-open-demo><span>${ic('play')}${tr('Открыть демо', 'Open the demo')}</span></button></div>
+  <div class="iv-trailer iv-rv" style="--i:4" id="demo">${film('tour', undefined, '0.1')}<button class="iv-trailer-open" type="button" data-open-demo><span class="iv-to-pill">${ic('play')}${tr('Открыть демо', 'Open the demo')}</span></button></div>
 </div></section>`;
 }
 
@@ -73,40 +74,65 @@ const REELS = [
   ['overview', 'chart', ['Из чего сложился результат', 'What drove your return'], ['Отделяйте движение рынка от пополнений. Смотрите сделки, выплаты и комиссии за выбранный период.', 'Separate market moves from deposits. Review trades, payouts and fees for the period you choose.'],
     [['Неделя, месяц, год или свой период', 'Week, month, year or a custom period'], ['Стоимость — со ступеньками пополнений, результат — от нуля', 'Value shows deposit steps; return starts from zero'], ['ⓘ у каждой цифры: что это и как считается', 'An ⓘ next to every number: what it is and how it is calculated']]],
   ['terminal', 'candles', ['Терминал и несколько графиков', 'Terminal and multiple charts'], ['Свечи, списки инструментов и вкладки как в браузере: открывайте инструменты рядом и сравнивайте.', 'Candles, watchlists and browser-style tabs: open instruments side by side and compare them.'],
-    [['Вкладки с ценой и изменением за день', 'Tabs with price and daily change'], ['Таймфреймы от минуты до дня', 'Timeframes from one minute to one day'], ['Один или два графика рядом', 'One chart or two side by side']], ['Plus и Pro', 'Plus and Pro']],
+    [['Вкладки с ценой и изменением за день', 'Tabs with price and daily change'], ['Таймфреймы от минуты до дня', 'Timeframes from one minute to one day'], ['Один или два графика рядом', 'One chart or two side by side']], ['Plus и Pro', 'Plus and Pro', 'pro']],
   ['alerts', 'bell', ['Ценовые уведомления', 'Price alerts'], ['Задайте цену — уведомление придёт в Invest и в Telegram.', 'Set a price and get an alert in Invest and in Telegram.'],
     [['Выше, ниже или пересечение цены', 'Above, below or crossing a price'], ['Быстрые +1 %, +3 %, +5 % от текущей', 'Quick +1%, +3%, +5% from the current price'], ['История срабатываний рядом', 'Trigger history right next to it']]],
   ['events', 'cal', ['События и новости по вашим активам', 'Events and news for your holdings'], ['Важные даты по бумагам из портфеля, личные напоминания и лента новостей с чтением рядом.', 'Key dates for the securities you hold, personal reminders and a news feed with a reader alongside.'],
-    [['Нажмите на дату — останется только она', 'Click a date to see only that day'], ['Новость открывается рядом, без переходов', 'News opens alongside, without leaving the page'], ['Свои напоминания в том же календаре', 'Your own reminders in the same calendar']], ['Календарь — с тарифа Обычный', 'Calendar from the Standard plan']],
+    [['Нажмите на дату — останется только она', 'Click a date to see only that day'], ['Новость открывается рядом, без переходов', 'News opens alongside, without leaving the page'], ['Свои напоминания в том же календаре', 'Your own reminders in the same calendar']], ['Календарь — с тарифа Обычный', 'Calendar from the Standard plan', 'pro']],
   ['ai', 'spark', ['Nexus AI видит ваш портфель', 'Nexus AI sees your portfolio'], ['Спросите, откуда просадка или какие выплаты ждать, — ответ строится по вашим операциям и календарю.', 'Ask where a drawdown came from or which payouts to expect; the answer is built from your transactions and calendar.'],
-    [['Подсказки-вопросы в один клик', 'Suggested questions in one click'], ['Из ответа — сразу уведомление или график', 'Turn an answer into an alert or a chart'], ['История разговоров под рукой', 'Conversation history at hand']]]
+    [['Подсказки-вопросы в один клик', 'Suggested questions in one click'], ['Из ответа — сразу уведомление или график', 'Turn an answer into an alert or a chart'], ['История разговоров под рукой', 'Conversation history at hand']], ['Скоро · ещё не в приложении', 'Coming soon · not in the app yet', 'soon']]
 ];
 function reels() {
   return `<section class="iv-sec iv-reels" id="inside"><div class="iv-shell">
   <div class="iv-reels-head">
     <span class="iv-kicker iv-rv">${tr('Invest в деле', 'Invest in action')}</span>
     <h2 class="iv-rv">${tr('Как это работает — на настоящем интерфейсе.', 'How it works, on the real interface.')}</h2>
-    <p class="iv-lead iv-rv">${tr('Курсор сам проходит по разделам нового Invest. Без монтажа: это само приложение на учебных данных.', 'The cursor walks through the new Invest on its own. No editing: this is the app itself on sample data.')}</p>
+    <p class="iv-lead iv-rv">${tr('Курсор сам проходит по разделам Invest. Без монтажа: это само приложение на учебных данных.', 'The cursor walks through Invest on its own. No editing: this is the app itself on sample data.')}</p>
     <div class="iv-actions iv-rv">${demoBtn('Попробовать самому', 'Try it yourself', 'glass')}</div>
     <p class="nx-demo-language iv-demo-lang" hidden>The demo interface is in Russian.</p>
   </div>
   ${REELS.map(([key, icon, h, p, items, badge], i) => `<div class="iv-reel ${i % 2 ? 'rev' : ''}">
-    <div class="iv-reel-txt iv-rv"><span class="iv-reel-num">0${i + 1}</span><span class="iv-reel-ic">${ic(icon)}</span><h3>${tr(...h)}</h3><p>${tr(...p)}</p><ul>${items.map(x => `<li>${ic('check')}${tr(...x)}</li>`).join('')}</ul>${badge ? `<span class="iv-badge pro">${tr(...badge)}</span>` : ''}</div>
+    <div class="iv-reel-txt iv-rv"><span class="iv-reel-num">0${i + 1}</span><span class="iv-reel-ic">${ic(icon)}</span><h3>${tr(...h)}</h3><p>${tr(...p)}</p><ul>${items.map(x => `<li>${ic('check')}${tr(...x)}</li>`).join('')}</ul>${badge ? `<span class="iv-badge ${badge[2]}">${tr(badge[0], badge[1])}</span>` : ''}</div>
     <div class="iv-reel-stage iv-rv" style="--i:1"><div class="iv-reel-scene">${film(key)}</div></div>
   </div>`).join('')}
 </div></section>`;
 }
 
-function futoi() {
-  const pro = catalog.plans.find(p => p.id === 'pro');
+// FUTOI card: the board on the front, the net-position chart on the back (click flips).
+// Example data only; the chart series is generated in invest-v2.js and labelled as such.
+export function futoiCard() {
   const group = (ru, en, cls, long, short, net, counts) => `<div class="iv-pgroup iv-grow">
       <h4>${tr(ru, en)}<span class="iv-net ${cls}">${tr('нетто', 'net')} ${net}${info(`<b>Нетто-позиция</b>Лонг − шорт в контрактах.<br><code>${long} − ${short} = ${net}</code><br>Пример данных.`, `<b>Net position</b>Long − short, in contracts.<br><code>${long} − ${short} = ${net}</code><br>Illustrative data.`)}</span></h4>
       <div class="iv-pvals"><span>${long}</span><span>${short}</span></div>
       <div class="iv-pbar"><i style="flex:${long.replace(/\D/g, '')}"></i><i style="flex:${short.replace(/\D/g, '')}"></i></div>
       <div class="iv-pdl"><span>${tr('Участников в лонг / шорт', 'Participants, long / short')}</span><b>${counts}</b></div>
     </div>`;
-  return `<section class="iv-sec" id="participants"><div class="iv-shell"><div class="iv-futoi">
-  <div>
+  const flipBtn = (ru, en) => `<button class="iv-flip-btn" type="button" data-flip>${ic('sync')}${tr(ru, en)}</button>`;
+  return `<div class="iv-flip iv-rv" data-flip-card>
+  <div class="iv-flip-in">
+    <figure class="iv-board iv-face iv-front" data-spot>
+      <span class="iv-spot" aria-hidden="true"></span>
+      <figcaption class="iv-board-head"><span><b>Si · USD / RUB</b><small>${tr('Пример данных FUTOI', 'Illustrative FUTOI data')}</small></span><span class="iv-badge pro">MOEX</span></figcaption>
+      <div class="iv-pkey"><span>${tr('Лонг', 'Long')}</span><span>${tr('Шорт', 'Short')}</span></div>
+      ${group('Физические лица', 'Individuals', 'pos', '128 460', '86 320', '+42 140', '24 182 / 16 904')}
+      ${group('Юридические лица', 'Legal entities', 'neg', '92 180', '134 320', '−42 140', '842 / 1 106')}
+      <div class="iv-interval"><strong>5<small>${tr('мин', 'min')}</small></strong><span>${tr('Шаг расчёта данных у Московской биржи', 'Moscow Exchange calculation interval')}<br><a class="iv-link" href="https://moexalgo.github.io/docs/method/futoi/" target="_blank" rel="noopener">${tr('Методология FUTOI', 'FUTOI methodology')}${ic('ext')}</a></span></div>
+      ${flipBtn('График нетто-позиции', 'Net position chart')}
+    </figure>
+    <figure class="iv-board iv-face iv-back" data-spot aria-hidden="true">
+      <span class="iv-spot" aria-hidden="true"></span>
+      <figcaption class="iv-board-head"><span><b>${tr('Si · USD / RUB · нетто-позиция', 'Si · USD / RUB · net position')}</b><small>${tr('Пример данных FUTOI · не реальные значения', 'Illustrative FUTOI data · not real values')}</small></span><span class="iv-net-big"><strong data-futoi-now>+42 140</strong><small>${tr('на конец периода', 'at period end')}</small></span></figcaption>
+      <div class="iv-seg iv-seg-sm" data-futoi-who role="radiogroup" aria-label="Группа участников" data-nx-aria-en="Participant group"><button type="button" role="radio" aria-checked="true" data-who="fiz">${tr('Физлица', 'Individuals')}</button><button type="button" role="radio" aria-checked="false" data-who="yur">${tr('Юрлица', 'Legal entities')}</button><span class="iv-thumb"></span></div>
+      <div class="iv-chart" data-futoi-chart></div>
+      <p class="iv-chart-note">${tr('История с задержкой 15 дней · шаг расчёта 5 минут', '15-day delayed history · 5-minute step')}</p>
+      ${flipBtn('Доска позиций', 'Positions board')}
+    </figure>
+  </div>
+</div>`;
+}
+export function futoiCopy({plansHref = '#plans'} = {}) {
+  const pro = catalog.plans.find(p => p.id === 'pro');
+  return `<div>
     <span class="iv-kicker iv-rv">${tr('Тариф Pro', 'Pro plan')}</span>
     <h2 class="iv-rv">${tr('Позиции участников.', 'Market participants.')} <span class="iv-accent">${tr('Больше контекста с Pro.', 'More context with Pro.')}</span></h2>
     <p class="iv-lead iv-rv">${tr('Смотрите, как распределены открытые позиции на Московской бирже: кто держит лонг, кто — шорт и как менялся баланс за выбранный исторический период.', 'See how open positions are distributed on the Moscow Exchange: long and short positions, and how the balance changed over a selected historical period.')}</p>
@@ -115,18 +141,14 @@ function futoi() {
       <li>${ic('check')}${tr('Контракты, число участников и изменение позиций', 'Contracts, participant counts and position changes')}</li>
       <li>${ic('check')}${tr('Статистика FUTOI рядом с графиком инструмента', 'FUTOI statistics next to the instrument chart')}</li>
     </ul>
-    <div class="iv-pro-plate iv-rv"><span class="iv-pp-ic">${ic('check')}</span><b>${tr(`Входит в тариф ${pro.name}`, `Included in ${pro.en}`)}</b><a class="iv-link" href="#plans">${tr('Тарифы', 'Plans')}${ic('go')}</a></div>
+    <div class="iv-pro-plate iv-rv"><span class="iv-pp-ic">${ic('check')}</span><b>${tr(`Входит в тариф ${pro.name}`, `Included in ${pro.en}`)}</b>${plansHref ? `<a class="iv-link" href="${plansHref}">${tr('Тарифы', 'Plans')}${ic('go')}</a>` : ''}</div>
     <p class="iv-note iv-rv">${tr('В Pro доступна история FUTOI с задержкой 15 дней. Пятиминутный шаг срезов описывает исторические данные; оперативный поток в подписку не входит.', 'Pro includes FUTOI history with a 15-day delay. Five-minute snapshots describe historical data; a live feed is not included.')}</p>
-  </div>
-  <figure class="iv-card iv-board iv-rv">
-    <figcaption class="iv-board-head"><span><b>Si · USD / RUB</b><small>${tr('Пример данных FUTOI', 'Illustrative FUTOI data')}</small></span><span class="iv-badge pro">MOEX</span></figcaption>
-    <div class="iv-pkey"><span>${tr('Лонг', 'Long')}</span><span>${tr('Шорт', 'Short')}</span></div>
-    ${group('Физические лица', 'Individuals', 'pos', '128 460', '86 320', '+42 140', '24 182 / 16 904')}
-    ${group('Юридические лица', 'Legal entities', 'neg', '92 180', '134 320', '−42 140', '842 / 1 106')}
-    <div class="iv-interval"><strong>5<small>${tr('мин', 'min')}</small></strong><span>${tr('Шаг расчёта данных у Московской биржи', 'Moscow Exchange calculation interval')}<br><a class="iv-link" href="https://moexalgo.github.io/docs/method/futoi/" target="_blank" rel="noopener">${tr('Методология FUTOI', 'FUTOI methodology')}${ic('ext')}</a></span></div>
-  </figure>
-</div></div></section>`;
+  </div>`;
 }
+export function futoiSection(opts) {
+  return `<section class="iv-sec iv-futoi-sec" id="participants"><div class="iv-shell"><div class="iv-futoi">${futoiCopy(opts)}${futoiCard()}</div></div></section>`;
+}
+function futoi() { return futoiSection(); }
 
 function steps() {
   const live = BROKERS.filter(b => b[4] === 'live');
@@ -208,7 +230,7 @@ function plans() {
     <p class="iv-lead iv-rv">${tr('Бесплатный, Обычный, Plus и Pro: сравните предлагаемые возможности и условия.', 'Free, Standard, Plus and Pro: compare the proposed features and terms.')}</p>
     <div class="iv-rv">${seg}</div>
   </div>
-  <div class="iv-pgrid iv-rv" data-term="${terms[0].id}">${tiers.map(t => `<article class="iv-pcard ${t.id === 'plus' ? 'hl' : ''}">${t.id === 'plus' ? `<span class="iv-flag">${ic('spark')}${tr('Выгодный выбор', 'Best value')}</span>` : ''}
+  <div class="iv-pgrid iv-rv" data-term="${terms[0].id}">${tiers.map(t => `<article class="iv-pcard ${t.id === 'plus' ? 'hl' : ''}" data-spot><span class="iv-spot" aria-hidden="true"></span>${t.id === 'plus' ? `<span class="iv-flag">${ic('spark')}${tr('Выгодный выбор', 'Best value')}</span>` : ''}
     <div class="iv-pname"><span class="iv-p-ic">${ic(icons[t.id])}</span><b>${tr(t.name, t.en)}</b></div>
     <p class="iv-pdesc">${tr(t.description, t.descriptionEn)}</p>
     <div>${price(t)}</div>
