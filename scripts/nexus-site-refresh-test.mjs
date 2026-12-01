@@ -175,18 +175,25 @@ try {
         await page.goto(localPage(file), {waitUntil: 'networkidle'});
         result.posters = file === 'index.html'
           ? await Promise.all([0, 1, 2].map(i => readyPoster(page, `.nx-fan .nx-fan-card:nth-child(${i + 1})`)))
-          : [await readyPoster(page, '.nx-experience-invest .nx-app-still')];
+          : [];
+        if (file === 'invest.html') {
+          // Invest page (design refresh 30.11.2026): the hero trailer runs the new Invest
+          // from invest-app/ on sample data; the demo opens over the page.
+          const appReady = sel => page.waitForFunction(s => { try { return Boolean(document.querySelector(s)?.contentWindow?.LAB?.current); } catch { return false; } }, sel, {timeout: 25000});
+          await appReady('.film[data-film="tour"] iframe');
+          result.trailerReady = true;
+        }
         await page.screenshot({path: resolve(out, `${file.replace('.html', '')}-${width}-hero.png`), animations: 'disabled'});
         if (file === 'invest.html') {
-          for (let i = 0; i < 3; i++) {
-            const tab = page.locator(`[data-tour-tab="${i}"]`);
-            await tab.click();
-            result.posters.push(await readyPoster(page, `#tour-panel-${i} .nx-app-still`));
-            await page.locator(`#tour-panel-${i}`).screenshot({path: resolve(out, `invest-${width}-poster-${i}.png`), animations: 'disabled'});
-          }
-          await page.locator('.nx-demo-frame').scrollIntoViewIfNeeded();
-          await page.waitForFunction(() => document.querySelector('.nx-demo-frame')?.contentDocument?.documentElement.dataset.demoReady === 'true', null, {timeout: 25000});
+          const appReady = sel => page.waitForFunction(s => { try { return Boolean(document.querySelector(s)?.contentWindow?.LAB?.current); } catch { return false; } }, sel, {timeout: 25000});
+          await page.locator('.iv-hero [data-open-demo]').first().click();
+          await appReady('#iv-demo iframe');
+          await page.screenshot({path: resolve(out, `invest-${width}-demo.png`), animations: 'disabled'});
+          await page.locator('[data-close-demo]').click();
+          assert.equal(await page.locator('#iv-demo').isHidden(), true);
           result.interactiveEmbedReady = true;
+          const wall = page.locator('.iv-wall img');
+          assert.ok(await wall.count() >= 8, 'Screen wall images are present');
         }
         await seller(page);
         result.size = await noOverflow(page);
