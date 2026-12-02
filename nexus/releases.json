@@ -2,6 +2,35 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-0-6-96-invest-0-6-62",
+      "date": "2026-12-02",
+      "versions": {
+        "Nexus": "0.6.96",
+        "Invest": "0.6.62"
+      },
+      "title": {
+        "ru": "Новый интерфейс Invest",
+        "en": "The new Invest interface"
+      },
+      "changes": [
+        {
+          "type": "changed",
+          "ru": "В новом интерфейсе Invest снова доступны кнопка профиля и значок гарнитуры для перехода в поддержку.",
+          "en": "The new Invest interface restores the profile button and the headset icon that opens support."
+        },
+        {
+          "type": "added",
+          "ru": "Владельцы портфеля с Plus, Pro или активным пробным доступом могут подключить торговый ключ Т‑Банка и отправлять заявки из терминала. Каждую заявку нужно подтвердить.",
+          "en": "Portfolio owners on Plus, Pro or an active trial can connect a T‑Bank trading key and submit orders from the terminal. Each order requires confirmation."
+        },
+        {
+          "type": "changed",
+          "ru": "Nexus Desktop 0.6.96 получает Invest 0.6.62 через общий канал обновлений. Для перехода на новый интерфейс обновите Nexus и откройте Invest.",
+          "en": "Nexus Desktop 0.6.96 delivers Invest 0.6.62 through the stable update channel. Update Nexus and open Invest to use the new interface."
+        }
+      ]
+    },
+    {
       "id": "nexus-one-account-2026-11-27",
       "date": "2026-11-27",
       "versions": {},
