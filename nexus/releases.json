@@ -2,6 +2,35 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-0-6-104-invest-0-6-63",
+      "date": "2026-12-04",
+      "versions": {
+        "Nexus": "0.6.104",
+        "Invest": "0.6.63"
+      },
+      "title": {
+        "ru": "Графики криптоактивов CoinMarketCap в Invest",
+        "en": "CoinMarketCap crypto charts in Invest"
+      },
+      "changes": [
+        {
+          "type": "added",
+          "ru": "В терминале можно найти криптоактив по названию или тикеру и открыть линейный график цены в долларах. История доступна с шагом от пяти минут. Отдельный ключ CoinMarketCap клиенту не нужен.",
+          "en": "Find a crypto asset by name or ticker and open its USD price line. Historical samples start at five-minute intervals. No personal CoinMarketCap key is required."
+        },
+        {
+          "type": "changed",
+          "ru": "Рисунки на графике CoinMarketCap сохраняются после закрытия вкладки. Старые вкладки Binance и Bybit хранят рисунки на исходной паре. Для просмотра новых котировок откройте актив из CoinMarketCap.",
+          "en": "Drawings on a CoinMarketCap chart are saved when you close the tab. Old Binance and Bybit tabs keep drawings on their original pair. To see new quotes, open the asset from CoinMarketCap."
+        },
+        {
+          "type": "changed",
+          "ru": "В брокерском терминале улучшена загрузка истории и работа с несколькими вкладками. Прокрутка, масштабирование и перемещение рисунков обновляют активный график.",
+          "en": "Broker charts load history more efficiently when several tabs are open. Panning, zooming and dragging drawings update the active chart."
+        }
+      ]
+    },
+    {
       "id": "nexus-0-6-96-invest-0-6-62",
       "date": "2026-12-02",
       "versions": {
