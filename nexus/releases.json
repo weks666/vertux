@@ -3,7 +3,7 @@
   "releases": [
     {
       "id": "nexus-0-6-104-invest-0-6-63",
-      "date": "2026-12-04",
+      "date": "2026-12-05",
       "versions": {
         "Nexus": "0.6.104",
         "Invest": "0.6.63"
