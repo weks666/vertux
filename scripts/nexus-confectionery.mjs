@@ -33,7 +33,7 @@ export const confectioneryTierCard = tr => ({key, monthlyRubReference}, index) =
   return `<article class="nx-cf-price-card${index === 0 ? ' is-main' : ''}"><p class="nx-cf-tag">${tr(...copy.tag)}</p><h3>${tr(...copy.name)}</h3>`
     + (amount ? `<strong>${tr(`${amount} ₽`, `${amount} RUB`)}<small>${tr('в месяц', 'per month')}</small></strong>` : `<strong class="is-text">${tr('по договорённости', 'by agreement')}</strong>`)
     + `<ul>${copy.items.map(([ru, en]) => `<li>${glyph('check')}${tr(ru, en)}</li>`).join('')}</ul>`
-    + `<a class="nx-button ${index === 0 ? 'nx-button-primary' : 'nx-button-quiet'}" href="${amount ? SIGNUP : CONTACT}"${amount ? '' : ' target="_blank" rel="noopener noreferrer"'}>${tr(amount ? 'Оформить подписку' : 'Обсудить', amount ? 'Subscribe' : 'Discuss')}${glyph('arrow')}</a></article>`;
+    + `<a class="nx-button ${index === 0 ? 'nx-button-primary' : 'nx-button-quiet'}" href="${amount ? SIGNUP : CONTACT}"${amount ? '' : ' target="_blank" rel="noopener noreferrer"'}>${tr(amount ? 'Перейти в Nexus' : 'Обсудить', amount ? 'Go to Nexus' : 'Discuss')}${glyph('arrow')}</a></article>`;
 };
 
 export function confectioneryPage({tr, link, plan}) {
@@ -42,8 +42,8 @@ export function confectioneryPage({tr, link, plan}) {
   const hero = `<section class="nx-cf-hero shell"><div class="nx-cf-hero-copy"><nav class="nx-breadcrumb" aria-label="Путь по сайту" data-nx-aria-en="Breadcrumb"><a href="index.html">Nexus</a><span aria-hidden="true">/</span><span aria-current="page">${tr('Pastry Workspace', 'Pastry Workspace')}</span></nav>
 <h1>${tr('Ваши десерты.', 'Your desserts.')}<br><em>${tr('Заказы — в одном месте.', 'Orders in one place.')}</em></h1>
 <p>${tr('Витрина с каталогом, календарь свободных дат и заявки клиентов. Клиент выбирает торт и дату — вы видите заказ в кабинете и сами подтверждаете детали.', 'A storefront with your catalogue, a calendar of open dates and customer requests. Customers pick a cake and a date — you see the order in your workspace and confirm the details yourself.')}</p>
-<div class="nx-actions"><a class="nx-button nx-button-primary" href="${SIGNUP}">${tr('Создать кабинет', 'Create your workspace')}${glyph('arrow')}</a><a class="nx-button nx-button-quiet" href="#demo">${tr('Попробовать демо', 'Try the demo')}${glyph('arrow')}</a></div>
-<p class="nx-cf-small">${tr(`Подписка — от ${price} ₽ в месяц. Кабинет создаёте сами, он открывается после оплаты.`, `Subscription from ${price} RUB per month. You create the workspace yourself; it opens after payment.`)}</p></div></section>`;
+<div class="nx-actions"><a class="nx-button nx-button-primary" href="${SIGNUP}">${tr('Перейти в Nexus', 'Go to Nexus')}${glyph('arrow')}</a><a class="nx-button nx-button-quiet" href="#demo">${tr('Попробовать демо', 'Try the demo')}${glyph('arrow')}</a></div>
+<p class="nx-cf-small">${tr(`Подписка — от ${price} ₽ в месяц. Онлайн-оплата подписки пока недоступна.`, `Subscription from ${price} RUB per month. Online subscription payments are not available yet.`)}</p></div></section>`;
 
   // The real storefront and cabinet, built from the Nexus app with fictional data.
   const views = [['storefront', 'Витрина клиента', 'Customer storefront', 'Демо: витрина кондитерской', 'Demo: bakery storefront'],
@@ -80,9 +80,9 @@ export function confectioneryPage({tr, link, plan}) {
   const trust = `<section class="nx-cf-trust shell">${glyph('lock')}<div><h2>${tr('Ваши клиенты — только ваши.', 'Your customers stay yours.')}</h2><p>${tr('У каждой кондитерской отдельная рабочая база. Доступ в кабинет — по аккаунту Nexus и роли в команде. Данные клиентов из заявок обрабатываете вы: на витрине можно указать ссылку на свою политику обработки данных.', 'Every bakery has its own workspace database. Access requires a Nexus account and a team role. You handle the customer data from requests, and you can link your own privacy policy on the storefront.')}</p></div><a class="nx-cf-text-link" href="confectionery-security.html">${tr('Как устроена защита', 'How security works')}${glyph('arrow')}</a></section>`;
 
   const tierCard = confectioneryTierCard(tr);
-  const pricing = `<section class="nx-cf-pricing shell" id="pricing"><div class="nx-cf-head"><h2>${tr('Три тарифа.', 'Three plans.')}<br><em>${tr('Начните с базового.', 'Start with Basic.')}</em></h2><p>${tr('Кабинет вы создаёте сами в личном кабинете Nexus; он открывается после оплаты подписки. Тариф меняется там же: данные остаются на месте.', 'You create the workspace yourself in your Nexus account; it opens once the subscription is paid. You change plans there too: your data stays in place.')}</p></div>
+  const pricing = `<section class="nx-cf-pricing shell" id="pricing"><div class="nx-cf-head"><h2>${tr('Три тарифа.', 'Three plans.')}<br><em>${tr('Начните с базового.', 'Start with Basic.')}</em></h2><p>${tr('В личном кабинете Nexus можно зарегистрироваться и посмотреть тарифы. Онлайн-оплата подписки пока недоступна.', 'You can create a Nexus account and browse plans. Online subscription payments are not available yet.')}</p></div>
 <div class="nx-cf-price-grid">${plan.tiers.map(tierCard).join('')}</div>
-<p class="nx-cf-small nx-cf-price-note">${tr('Цены указаны за месяц; за три месяца −10 %, год — по цене десяти месяцев. Оплата разовая, без автоматических списаний.', 'Prices are per month; three months are 10% off and a year costs ten months. One-off payment, no automatic charges.')} <a class="nx-cf-text-link" href="confectionery-plans.html">${tr('Сравнить тарифы', 'Compare plans')}</a></p></section>`;
+<p class="nx-cf-small nx-cf-price-note">${tr('Цены указаны за месяц; за три месяца −10 %, год — по цене десяти месяцев. Подписка оплачивается за выбранный срок, без автоматического продления.', 'Prices are per month; three months are 10% off and a year costs ten months. The subscription covers the selected term, with no automatic renewal.')} <a class="nx-cf-text-link" href="confectionery-plans.html">${tr('Сравнить тарифы', 'Compare plans')}</a></p></section>`;
 
   const questions = [
     ['Нужен ли свой сайт?', 'Do I need my own website?', 'Нет. Витрина получает свою ссылку — её можно отправлять клиентам и ставить в профили соцсетей.', 'No. The storefront has its own link to share with customers and add to social profiles.'],
@@ -92,7 +92,7 @@ export function confectioneryPage({tr, link, plan}) {
   ];
   const faq = `<section class="nx-cf-faq shell"><h2>${tr('Частые вопросы.', 'Questions.')}</h2><div>${questions.map(([q, qe, a, ae]) => `<details><summary>${tr(q, qe)}<span aria-hidden="true">+</span></summary><p>${tr(a, ae)}</p></details>`).join('')}</div></section>`;
 
-  const final = `<section class="nx-cf-final shell"><h2>${tr('Покажите десерты.', 'Show your desserts.')}<br><em>${tr('Заявки придут сами.', 'Requests will follow.')}</em></h2><p>${tr('Создайте кабинет — витрину, каталог и календарь вы настроите за вечер.', 'Create your workspace — you can set up the storefront, catalogue and calendar in an evening.')}</p>${link(SIGNUP, 'Создать кабинет', 'Create your workspace')}</section>`;
+  const final = `<section class="nx-cf-final shell"><h2>${tr('Покажите десерты.', 'Show your desserts.')}<br><em>${tr('Заявки придут сами.', 'Requests will follow.')}</em></h2><p>${tr('Посмотрите, как устроены витрина, каталог и календарь. Демо можно открыть бесплатно, без подписки.', 'See how the storefront, catalogue and calendar work. The demo is free and does not require a subscription.')}</p>${link('#demo', 'Открыть демо', 'Open the demo')}</section>`;
 
   return hero + demo + strip + cabinet + rules + formats + trust + pricing + faq + final;
 }
