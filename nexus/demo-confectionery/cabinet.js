@@ -706,7 +706,7 @@ async function loadCatalog() {
   try { state.items = (await api('catalog')).items; setState(host, ''); renderCatalog(); }
   catch (error) { setState(host, error.message, 'error'); }
 }
-const DEMO_MEDIA_EXT = {}; const mediaUrl = id => `./media/${id}${DEMO_MEDIA_EXT[id] || '.svg'}`;
+const DEMO_MEDIA_EXT = {"a0000000000000000000000000000001":".webp","a0000000000000000000000000000002":".webp","a0000000000000000000000000000003":".webp","a0000000000000000000000000000004":".webp","a0000000000000000000000000000005":".webp","a0000000000000000000000000000006":".webp","c0ffee0000000000000000000000000b":".webp","c0ffee0000000000000000000000000c":".webp","c0ffee0000000000000000000000000d":".webp"}; const mediaUrl = id => `./media/${id}${DEMO_MEDIA_EXT[id] || '.svg'}`;
 function priceText(item) {
   if (item.priceMinor === null && !item.sizes.some(size => size.priceMinor !== null)) return 'Цена по запросу';
   const prices = [item.priceMinor, ...item.sizes.map(size => size.priceMinor)].filter(value => value !== null);

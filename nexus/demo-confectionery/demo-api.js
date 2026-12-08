@@ -1,7 +1,7 @@
 // Public website demo of the confectionery Workspace. The real storefront and
 // cabinet run unchanged; this module answers their /api/ calls from a fictional
 // shop kept in sessionStorage of this browser tab. Nothing leaves the browser.
-import * as model from './model.mjs?v=202612087ku9';
+import * as model from './model.mjs?v=20261208zcc9';
 
 // The films on the product page (?film=…) keep their own fictional shop, so they never touch the visitor's demo.
 const FILM = new URLSearchParams(location.search).has('film');

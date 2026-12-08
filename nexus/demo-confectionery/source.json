@@ -38,5 +38,15 @@
     "public/toaster.css": "d52296623e553312e4fcc9c4b130da0cf8f66c2803e9cda6240ccb3530e190f3",
     "public/toaster.js": "a31e2a1b2ff142dcdef0801f17ebef41691e15944611e6031863368499a9ad8d"
   },
-  "photos": {}
+  "photos": {
+    "scripts/confectionery-demo/photos/medovik.webp": "8723177da6c6411475e292243ca81d9482d8499102571a51e37d2d314ffcf14f",
+    "scripts/confectionery-demo/photos/shokoladnyi.webp": "47ae9adcc8e3409b780fef0d759d8b4748f37b30919ce6efb6aea211478ecfcd",
+    "scripts/confectionery-demo/photos/kapkeiki.webp": "57c0af4cd3bcda55e9a8f4e75e97dd9ca5444b3eea1852728f8f4105e6d494f8",
+    "scripts/confectionery-demo/photos/eklery.webp": "166ed3499cfe20508737829b32fa0660581f874b8ae61f698de5a363e003a451",
+    "scripts/confectionery-demo/photos/makaron.webp": "eb4d7f3bcbc5e35882b9a1f8230f513867744d58a34ac234078c7df4f5ddb9b9",
+    "scripts/confectionery-demo/photos/chizkeik.webp": "2cf20a779745a5d55ed046eda1ad8becb26c681591709a5bb729c0538b6dfa90",
+    "scripts/confectionery-demo/photos/vitrina-1.webp": "bab60d1d97e24700a06590599314015c96eefda344ee6b4d8f266999d2080844",
+    "scripts/confectionery-demo/photos/vitrina-2.webp": "7888c8b651af200a9eeea90d5bf62d9c0f0039913c2146678f521db5d4b7154f",
+    "scripts/confectionery-demo/photos/vitrina-3.webp": "9aff39ff16981fee46478d2079c9e95b6eea263ddb9ee1001b7409bd8c38c5e3"
+  }
 }

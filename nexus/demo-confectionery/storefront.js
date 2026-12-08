@@ -38,7 +38,7 @@ const money = minor => `${(minor / 100).toLocaleString('ru-RU', { maximumFractio
 const dateText = (date, options = { day:'numeric', month:'long', weekday:'long' }) => new Intl.DateTimeFormat('ru-RU', { ...options, timeZone:'UTC' }).format(new Date(`${date}T00:00:00Z`));
 const monthShift = (month, delta) => { const date = new Date(`${month}-01T00:00:00Z`); date.setUTCMonth(date.getUTCMonth() + delta); return date.toISOString().slice(0, 7); };
 const addDays = (date, days) => { const value = new Date(`${date}T00:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); };
-const DEMO_MEDIA_EXT = {}; const media = id => `${state.shop.mediaBase}${id}${DEMO_MEDIA_EXT[id] || '.svg'}`;
+const DEMO_MEDIA_EXT = {"a0000000000000000000000000000001":".webp","a0000000000000000000000000000002":".webp","a0000000000000000000000000000003":".webp","a0000000000000000000000000000004":".webp","a0000000000000000000000000000005":".webp","a0000000000000000000000000000006":".webp","c0ffee0000000000000000000000000b":".webp","c0ffee0000000000000000000000000c":".webp","c0ffee0000000000000000000000000d":".webp"}; const media = id => `${state.shop.mediaBase}${id}${DEMO_MEDIA_EXT[id] || '.svg'}`;
 const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/gu, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
 async function request(path, body, method = body ? 'POST' : 'GET') {
