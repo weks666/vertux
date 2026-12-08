@@ -632,3 +632,262 @@
 #cxOrders[data-layout="days"] .cx-order-card-date{display:none}
 :root[data-cabinet-theme="patisserie"] .cx-item-body h3{font-size:20px}
 :root[data-cabinet-theme="patisserie"] .cx-kanban-col h3,:root[data-cabinet-theme="patisserie"] .cx-ov-h{font-size:18px}
+
+/* ===== 08.12.2026 · кабинет 1.9.0 — разделы как в лаборатории Pastry: меню, «Обзор», заказы,
+   календарь с заказами дня, лист ожидания, каталог с переключателем «На витрине». ===== */
+.cx-body{--cx-acc-soft:color-mix(in srgb,var(--accent) 15%,transparent);--cx-acc-deep:var(--accent-2);--cx-raised:var(--surface-2);
+  --cx-ok-soft:color-mix(in srgb,var(--success) 14%,transparent);--cx-few-soft:color-mix(in srgb,var(--warning) 15%,transparent);--cx-full-soft:color-mix(in srgb,var(--danger) 14%,transparent);
+  --cx-blue:#AFC0FF;--cx-blue-soft:rgba(120,150,255,.14);--cx-mint:#7FE0B4;--cx-mint-soft:rgba(92,203,152,.16);
+  --cx-ease:cubic-bezier(.22,.8,.24,1);--cx-lift:0 30px 70px -28px rgba(120,60,20,.32)}
+:root[data-cabinet-theme="confectionery"]{--display:'Rubik',system-ui,sans-serif;--body:'Rubik',system-ui,sans-serif;--cx-sidebar:#FFF4EA;
+  --cx-shadow:0 1px 2px rgba(74,40,16,.05),0 14px 34px -12px rgba(74,40,16,.14)}
+:root[data-cabinet-theme="confectionery"] .cx-body{--cx-acc-soft:#FFE8D4;--cx-acc-deep:#B4561A;--cx-raised:#FFF4EA;--cx-ok-soft:#E3F3EA;--cx-few-soft:#FCEFD6;--cx-full-soft:#FBE3E0;
+  --cx-blue:#3A55A8;--cx-blue-soft:#E8EEFB;--cx-mint:#1E7A5A;--cx-mint-soft:#E2F4EE}
+:root[data-cabinet-theme="patisserie"] .cx-body{--cx-acc-soft:#F6E1E6;--cx-acc-deep:#8E2244;--cx-raised:#F7F1E8;--cx-ok-soft:#E8EFDD;--cx-few-soft:#F7ECD4;--cx-full-soft:#F6E1E6;
+  --cx-blue:#3A55A8;--cx-blue-soft:#E8EEFB;--cx-mint:#3F6B4E;--cx-mint-soft:#E4EFE6;--cx-lift:0 30px 60px -36px rgba(43,30,26,.35)}
+:root[data-cabinet-theme="chocolate"] .cx-body{--cx-acc-deep:var(--accent);--cx-lift:0 40px 90px -30px rgba(0,0,0,.75)}
+:root[data-cabinet-theme="nexus"] .cx-body{--cx-lift:0 30px 70px -30px rgba(0,0,0,.7)}
+:root[data-cabinet-theme="confectionery"] :is(.cx-body h1,.cx-body h2,.cx-body h3,.cx-body h4){font-weight:650;letter-spacing:-.02em}
+:root[data-cabinet-theme="confectionery"] #cxTitle{font-size:30px;line-height:1.05;letter-spacing:-.025em}
+:root[data-cabinet-theme="confectionery"] #cxEyebrow{color:var(--cx-acc-deep);font-weight:600}
+.cx-body .cx-ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* меню: выбранный раздел — белая плашка с тенью и оранжевым значком */
+.cx-sidebar .nav-item{border-radius:999px}
+:root[data-cabinet-theme="confectionery"] .cx-sidebar .nav-item{font-weight:500;font-size:14px}
+:root[data-cabinet-theme="confectionery"] .cx-sidebar .nav-item.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(74,40,16,.08),0 6px 16px -10px rgba(74,40,16,.3)}
+:root[data-cabinet-theme="confectionery"] .cx-sidebar .nav-item.active svg{color:var(--accent)}
+:root[data-cabinet-theme="patisserie"] .cx-sidebar .nav-item.active{background:none;color:var(--accent)}
+:root[data-cabinet-theme="chocolate"] .cx-sidebar .nav-item{border-radius:10px}
+:root[data-cabinet-theme="chocolate"] .cx-sidebar .nav-item.active{background:linear-gradient(90deg,rgba(240,161,94,.16),rgba(240,161,94,.04));box-shadow:inset 2px 0 0 var(--accent)}
+:root:is([data-cabinet-theme="confectionery"],[data-cabinet-theme="chocolate"]) .cx-sidebar .nav-item.active:before{display:none}
+:root[data-cabinet-theme="patisserie"] .cx-sidebar .nav-item.active:before{left:2px;width:5px;height:5px;border-radius:50%;box-shadow:none}
+
+/* кнопки: светлая «обычная» кнопка, отблеск на основной */
+.cx-body .button.ghost{background:var(--surface);border-color:var(--line-strong)}
+.cx-body .button.ghost:hover{border-color:var(--text)}
+.cx-body .button.primary{position:relative;overflow:hidden;isolation:isolate}
+.cx-body .button.primary::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s var(--cx-ease);pointer-events:none}
+.cx-body .button.primary:hover::after{transform:translateX(120%)}
+.cx-body .button.cx-copy{border-color:transparent;background:transparent}
+.cx-body .button.cx-copy:hover{background:var(--cx-raised)}
+.cx-ov-h .cx-badge,.cx-day-orders h4 .cx-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--cx-warm);color:var(--cx-badge-text);font:700 11px/1 var(--body)}
+
+/* переключатели: дорожка 42×24 и белый кружок */
+.cx-switch{align-items:center}
+.cx-body :is(.cx-switch,.cx-item-switch) input{appearance:none;-webkit-appearance:none;position:relative;width:42px;height:24px;min-height:0;flex:none;margin:0;padding:0;border:0;border-radius:999px;background:var(--line-strong);cursor:pointer;transition:background .2s}
+.cx-body :is(.cx-switch,.cx-item-switch) input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--cx-ease)}
+.cx-body :is(.cx-switch,.cx-item-switch) input:checked{background:var(--accent)}
+.cx-body :is(.cx-switch,.cx-item-switch) input:checked::after{transform:translateX(18px)}
+.cx-body :is(.cx-switch,.cx-item-switch) input:disabled{opacity:.5;cursor:default}
+.cx-body :is(.cx-switch,.cx-item-switch) input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* сегменты раскладок: светлая дорожка, выбранное — белая плашка */
+.cx-seg{gap:0;padding:4px;border:1px solid var(--line);background:var(--cx-raised)}
+.cx-seg button{display:inline-flex;align-items:center;gap:7px;min-height:30px;height:30px;padding:0 12px;font-size:13px;font-weight:600;transition:color .2s,background .2s,box-shadow .2s}
+.cx-seg button[aria-pressed="true"],.cx-seg button[aria-checked="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px -8px rgba(74,40,16,.3)}
+:root[data-cabinet-theme="chocolate"] .cx-seg button:is([aria-pressed="true"],[aria-checked="true"]){background:#3A2A20}
+.cx-seg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cx-body #cxAddItem svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* статусы: мягкие плашки с точкой */
+.cx-status{gap:6px;height:24px;min-height:24px;padding:0 10px;border:0;border-radius:999px;background:var(--cx-raised);color:var(--muted);font:650 12px/1 var(--body)}
+.cx-status::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:currentColor;opacity:.9}
+.cx-status-new,.cx-status-wait-waiting{background:var(--cx-acc-soft);color:var(--cx-acc-deep)}
+.cx-status-contacted,.cx-status-wait-contacted{background:var(--cx-blue-soft);color:var(--cx-blue)}
+.cx-status-confirmed{background:var(--cx-ok-soft);color:var(--success)}
+.cx-status-in_progress{background:var(--cx-few-soft);color:var(--warning)}
+.cx-status-ready{background:var(--cx-mint-soft);color:var(--cx-mint)}
+.cx-status-completed,.cx-status-cancelled,.cx-status-wait-closed{background:var(--cx-raised);color:var(--faint)}
+
+/* «Обзор» */
+.view[data-view="overview"]>.cx-toolbar{display:none}
+.cx-ov-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px}
+.cx-ov-hello{margin-bottom:4px}.cx-ov-hello h2{font-size:26px;margin-bottom:6px}
+.cx-ov-h{margin:6px 0 2px;font-size:15px;font-weight:650}
+.cx-ov-col>.cx-ov-h:not(:first-child){margin-top:14px}
+.cx-ov-need{position:relative;flex-wrap:nowrap;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--cx-shadow);transition:transform .25s var(--cx-ease),border-color .2s}
+.cx-ov-need:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.cx-ov-need-open b{font-size:15px}.cx-ov-need-open small{font-size:12.5px}
+.cx-ov-need-open::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.cx-ov-need-actions{position:relative;z-index:1;flex:none}
+.cx-body .cx-ov-day{color:var(--cx-acc-deep)!important;font:600 11px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.cx-ov-next{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.cx-ov-next button{gap:12px;padding:12px 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;transition:background .15s}
+.cx-ov-next button:first-child{border-top:0}.cx-ov-next button:hover{background:var(--cx-raised)}
+.cx-ov-next b{font-size:14px}
+.cx-ov-week:not(.is-sheet){grid-template-columns:1fr;gap:4px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.cx-ov-week:not(.is-sheet) .cx-ov-day-cell{grid-template-columns:62px minmax(0,1fr) 92px;align-items:center;gap:12px;padding:7px 0;border:0;border-radius:0;background:none;font-size:13px;color:var(--muted)}
+.cx-ov-week:not(.is-sheet) .cx-ov-day-cell.off{opacity:.55}
+.cx-ov-week:not(.is-sheet) .cx-ov-day-head{gap:6px}.cx-ov-week:not(.is-sheet) .cx-ov-day-head b{font-size:16px}
+.cx-ov-week .cx-ov-bar{height:8px;border-radius:99px;background:var(--line)}
+.cx-ov-week:not(.is-sheet) .cx-ov-day-cell small{text-align:right;font-size:13px;white-space:nowrap}
+.cx-ov-week.is-sheet{gap:0;border-block:1px solid var(--line-strong)}
+.cx-ov-week.is-sheet .cx-ov-day-cell{min-height:150px;padding:14px 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:none}
+.cx-ov-week.is-sheet .cx-ov-day-cell:first-child{border-left:0}
+.cx-ov-week.is-sheet .cx-ov-day-head b{font-size:26px;line-height:1}
+.cx-ov-store{flex-wrap:nowrap;gap:12px;padding:14px 16px;border-radius:16px;margin-top:10px}
+.cx-ov-store b{font-size:14px}
+.cx-ov-store small{font:500 12px/1.4 var(--mono)}
+.cx-ov-store-ic{flex:none;background:var(--cx-ok-soft);color:var(--success)}
+.cx-ov-wait{flex-wrap:nowrap;gap:10px;margin-top:10px;padding:12px 0 0;border:0;border-top:1px solid var(--line-strong);border-radius:0;background:none;font-size:13.5px}
+.cx-ov-wait>.cx-ic{color:var(--cx-acc-deep)}
+.cx-ov-kpi{border-radius:18px;padding:16px 18px}
+
+/* заказы: чипы с числами, поиск, строка заказа целиком кликабельна */
+.cx-toolbar{margin-bottom:12px}
+.cx-filters button{height:32px;min-height:32px;display:inline-flex;align-items:center;gap:7px;border-color:var(--line-strong);font-size:13px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.cx-filters button:hover{border-color:var(--text)}
+.cx-filters button.active{background:var(--text);border-color:var(--text);color:var(--bg)}
+.cx-filter-count{font-size:11.5px;font-weight:600;opacity:.7}
+.cx-body .cx-search{position:relative;display:block;width:260px;margin:0}
+.cx-search svg{position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;fill:none;stroke:var(--faint);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.cx-body .cx-search input{width:100%;height:40px;margin:0;padding:0 12px 0 36px;border-radius:10px;background:var(--surface)}
+.cx-body .cx-refresh{width:40px;height:40px;border:1px solid var(--line-strong);border-radius:50%}
+.cx-refresh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cx-manual-note{margin:0 0 14px;padding:0;border:0;background:none;color:var(--muted);font-size:13px}
+.cx-board{gap:8px}
+.cx-order{position:relative;grid-template-columns:minmax(0,1fr) 190px 90px;align-items:center;gap:14px;padding-right:16px;border-radius:16px;overflow:visible;transition:transform .2s var(--cx-ease),border-color .2s,box-shadow .2s}
+.cx-order:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.cx-order.is-new{border-color:var(--line);box-shadow:var(--cx-shadow)}
+.cx-order-open{position:static;grid-template-columns:78px minmax(0,1fr) 150px;gap:14px;padding:12px 0 12px 16px}
+.cx-order-open:hover{background:none}
+.cx-order-open::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.cx-order-date{gap:0;padding:0;border:0;font-size:11.5px;line-height:1.2;color:var(--muted)}
+.cx-order-date strong{font:650 22px/1 var(--display);color:var(--text)}
+.cx-order-date small{font-size:11.5px;text-transform:none}
+.cx-order.is-new .cx-order-date strong{color:var(--cx-acc-deep)}
+.cx-order-title{font-size:15px;font-weight:600}.cx-order-title b{color:var(--faint);font-weight:500}
+.cx-order-main small{font-size:12.5px}.cx-order-main small:last-child{color:var(--faint)}
+.cx-order-side{justify-items:start;gap:4px}
+.cx-need-contact{font-size:11.5px;font-weight:600;color:var(--cx-acc-deep)}
+.cx-order-contact{position:relative;z-index:1;min-width:0;padding:0;border:0;background:none}
+.cx-contact small{font:600 10px/1 var(--mono);letter-spacing:.08em}
+.cx-contact a{color:var(--cx-acc-deep);font-size:13.5px;font-weight:600}
+.cx-order-sum{text-align:right;font-weight:650;font-size:14px;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.cx-order-card{border-radius:16px;transition:border-color .2s,transform .2s var(--cx-ease)}
+.cx-order-card:hover{transform:translateY(-2px)}
+
+/* календарь: плитки дней как в лаборатории */
+.cx-calendar-split{gap:18px}
+.cx-calendar-split .panel{border-radius:22px}
+.cx-calendar-split .panel-head{padding:18px 20px 12px}
+.cx-calendar-split .panel-head h3{font-size:19px}
+#cxMonthTitle{font-size:22px}#cxMonthTitle::first-letter{text-transform:uppercase}
+.cx-body :is(#cxPrevMonth,#cxNextMonth){width:36px;height:36px;border:1px solid var(--line-strong);border-radius:50%}
+.cx-calendar{padding:4px 20px 8px;gap:6px}
+.cx-weekday{font:600 10.5px/1 var(--mono);color:var(--faint)}
+.cx-day{min-height:76px;padding:8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border-radius:12px;background:none;overflow:hidden;box-shadow:none;transition:border-color .2s,transform .2s var(--cx-ease)}
+.cx-day:not(:disabled):hover{border-color:var(--text);transform:translateY(-1px)}
+.cx-day b{font-size:15px;font-weight:700;line-height:1.1}
+.cx-day small{position:absolute;top:9px;right:8px;font:600 10.5px/1 var(--mono);color:var(--muted)}
+.cx-day.available{background:color-mix(in srgb,var(--cx-ok-soft) 70%,transparent);box-shadow:none}
+.cx-day.few{background:var(--cx-few-soft);box-shadow:none}.cx-day.few b{color:var(--warning)}
+.cx-day.full{background:var(--cx-full-soft);box-shadow:none}.cx-day.full b{color:var(--danger)}
+.cx-day.unavailable,.cx-day.day-off{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px);color:var(--faint)}
+.cx-day.past{background:none;border-style:dashed;color:var(--faint)}.cx-day.past b{color:var(--faint)}
+.cx-day.today{border-color:var(--accent)}
+.cx-day.selected{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.cx-day-dots{display:flex;gap:3px;margin-top:auto}.cx-day-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cx-day-note{display:-webkit-box;max-width:100%;overflow:hidden;margin-top:auto;font-size:10.5px;font-style:normal;line-height:1.2;color:var(--muted);-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.cx-day-dots+.cx-day-note{margin-top:2px}
+.cx-day-wait{top:auto;bottom:6px;right:6px}
+.cx-day-wait:has(+.cx-day-mark){right:20px}
+.cx-day-blank{min-height:76px}
+.cx-legend{padding:10px 20px 20px;gap:16px;font-size:12px}
+.cx-legend i{width:8px;height:8px;border-radius:50%}
+.cx-legend .unavailable{background:transparent;border:1px solid var(--faint)}
+#cxWeekdays{display:flex;flex-wrap:wrap;gap:6px}
+.cx-weekday-toggle span{height:32px;min-width:44px;padding:0 12px;border-color:var(--line-strong);border-radius:999px;font-size:13px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.cx-weekday-toggle input:checked+span{background:var(--text);border-color:var(--text);color:var(--bg)}
+.cx-date-rules{display:grid;gap:14px}
+/* «Рабочие дни и лимит» и «Закрыть период» — один блок */
+.cx-rules-card{display:grid;padding:0;overflow:hidden}
+.cx-rules-card>.cx-form{padding-bottom:20px}
+.cx-rules-card>.cx-range-form{border-top:1px solid var(--line)}
+.cx-rules-card>.cx-range-form .panel-head{padding-top:18px}
+@media (max-width:1100px){.cx-calendar-split .cx-rules-card{order:3}}
+/* заказы выбранного дня: время, изделие, клиент, связь; ссылка в «Заказы» */
+.cx-day-orders{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--cx-raised)}
+.cx-day-orders h4{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;color:var(--cx-strong)}
+.cx-day-order{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:border-color .2s}
+.cx-day-order:hover{border-color:var(--line-strong)}
+.cx-day-order.is-new{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.cx-day-order-open{width:100%;display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.cx-day-order-time{font:600 11px/1.25 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--cx-acc-deep)}
+.cx-day-order-main{display:grid;gap:2px;min-width:0}
+.cx-day-order-main b{overflow:hidden;font-size:14px;color:var(--cx-strong);text-overflow:ellipsis;white-space:nowrap}
+.cx-day-order-main small{overflow:hidden;color:var(--muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.cx-day-order-open:hover .cx-day-order-main b{color:var(--cx-acc-deep)}
+.cx-day-order-contact{padding:8px 0 0 78px;border-top:1px dashed var(--line-strong)}
+.cx-day-order-contact .cx-contact{grid-auto-flow:column;justify-content:start;align-items:baseline;gap:8px}
+.cx-day-empty{margin:0;color:var(--muted);font-size:13px}
+.cx-body .cx-day-all{justify-self:start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--cx-acc-deep)}
+.cx-day-all .cx-ic{transition:transform .2s var(--cx-ease)}.cx-day-all:hover .cx-ic{transform:translateX(3px)}
+
+/* лист ожидания */
+.cx-wait{grid-template-columns:34px minmax(0,1fr) 120px minmax(0,1fr) auto;gap:14px;padding:14px 16px;border-radius:16px;box-shadow:none}
+.cx-wait-av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--cx-acc-soft);color:var(--cx-acc-deep);font-weight:700;font-size:14px}
+.cx-wait-main strong{font-size:14.5px}
+.cx-wait-main>small,.cx-wait-date small{font-size:12.5px;color:var(--muted)}
+.cx-wait-date{gap:1px}.cx-wait-date strong{font-size:14px}
+.cx-wait-note{min-width:0;margin:0;overflow:hidden;color:var(--muted);font-size:13px;font-style:italic;text-overflow:ellipsis;white-space:nowrap}
+
+/* каталог: карточка с бейджем срока и переключателем «На витрине» */
+.cx-catalog{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cx-item{position:relative;grid-template-rows:auto 1fr auto;border-radius:22px;isolation:isolate;transition:transform .25s var(--cx-ease),box-shadow .25s,opacity .25s}
+.cx-catalog:not(.is-list) .cx-item:hover{transform:translateY(-3px);box-shadow:var(--cx-lift)}
+.cx-item.is-hidden{opacity:.55;border-style:solid}
+.cx-item-photo{position:relative;overflow:hidden}
+.cx-item-photo img{transition:transform .5s var(--cx-ease)}
+.cx-catalog:not(.is-list) .cx-item:hover .cx-item-photo img{transform:scale(1.05)}
+.cx-body :is(.cx-item-lead,.cx-hidden-tag){position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#2A1A0E;font:600 12px/1 var(--body)}
+.cx-body .cx-hidden-tag{left:10px;right:auto;background:#2A1A0E;color:#fff}
+.cx-item-lead .cx-ic{width:14px;height:14px}
+:root[data-cabinet-theme="chocolate"] .cx-item-lead{background:rgba(20,13,9,.8);color:var(--text)}
+.cx-item-body{padding:14px 16px 10px;gap:3px}
+.cx-item-body h3{font-size:16px}.cx-item-body p{font-size:12.5px;line-height:1.45}
+.cx-item-body strong{margin-top:6px;font-size:14px;font-weight:700}
+.cx-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 14px}
+.cx-body .cx-item-switch{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:500;cursor:pointer}
+.cx-catalog.is-list .cx-item{border-radius:16px}
+.cx-catalog.is-list .cx-item-foot{padding:0}
+.cx-catalog.is-list :is(.cx-item-lead,.cx-hidden-tag){display:none}
+:root[data-cabinet-theme="patisserie"] .cx-item{border-radius:8px}
+
+@media (max-width:1180px){
+  .cx-order{grid-template-columns:minmax(0,1fr) 90px}
+  .cx-order-open{grid-template-columns:70px minmax(0,1fr) 140px}
+  .cx-order-contact{display:none}
+}
+@media (max-width:900px){
+  .cx-ov-grid{grid-template-columns:1fr}
+  .cx-ov-need{flex-direction:column;align-items:stretch}
+  .cx-catalog:not(.is-list) .cx-item-photo{aspect-ratio:16/10}
+  .cx-toolbar-end,.cx-body .cx-search{width:100%}
+  .cx-toolbar-end{flex-wrap:nowrap}
+  .cx-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .cx-filters button{flex:none}
+  .cx-order{grid-template-columns:minmax(0,1fr);padding-right:0}
+  .cx-order-open{grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:12px}
+  .cx-order-side{justify-items:end}
+  .cx-order-sum{display:none}
+  .cx-day{min-height:52px;padding:5px}
+  .cx-day small,.cx-day-note{display:none}
+  .cx-day-blank{min-height:52px}
+  .cx-calendar{padding-inline:12px;gap:4px}
+  .cx-day-order-contact{padding-left:0}
+  .cx-wait{grid-template-columns:34px minmax(0,1fr)}
+  .cx-wait-date{grid-column:2}
+  .cx-wait-note:empty{display:none}
+  .cx-wait-note{grid-column:2;white-space:normal}
+  .cx-wait-actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  .cx-order,.cx-ov-need,.cx-item,.cx-item-photo img,.cx-day,.cx-body .button.primary::after{transition:none}
+  .cx-order:hover,.cx-ov-need:hover,.cx-catalog:not(.is-list) .cx-item:hover,.cx-day:not(:disabled):hover{transform:none}
+}
+@media (max-width:560px){
+  .cx-day-order-open{grid-template-columns:58px minmax(0,1fr)}
+  .cx-day-order-open>.cx-status{grid-column:2;justify-self:start}
+}

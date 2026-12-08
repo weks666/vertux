@@ -36,11 +36,31 @@
     set(0); loop();
   }
 
-  /* тарифы: месяц, 3 месяца, год */
+  /* тарифы: месяц, 3 месяца, год — белая подложка бежит под выбранным сроком, цифры цены прокручиваются (как в лаборатории) */
   const term = $('[data-cf-term]');
-  if (term) term.addEventListener('click', e => {
-    const b = e.target.closest('button[data-term]'); if (!b) return;
-    $$('button', term).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $$('.s-price-v').forEach(v => v.classList.toggle('on', v.dataset.term === b.dataset.term));
-  });
+  if (term) {
+    const thumb = document.createElement('span'); thumb.className = 'thumb'; thumb.setAttribute('aria-hidden', 'true'); term.append(thumb);
+    const place = () => { const on = $('button[aria-pressed="true"]', term); if (!on || !term.offsetParent) return; thumb.style.width = on.offsetWidth + 'px'; thumb.style.transform = `translateX(${on.offsetLeft}px)`; };
+    const digits = text => '<span class="roll">' + [...text].map(ch => /\d/.test(ch)
+      ? `<span class="d" data-n="${ch}">${'0123456789'.split('').map(n => `<span>${n}</span>`).join('')}</span>`
+      : `<span class="d"><span>${ch === ' ' || ch === '\u00a0' ? '&nbsp;' : ch}</span></span>`).join('') + '</span>';
+    const settle = el => $$('.d[data-n]', el).forEach(d => { d.style.transform = `translateY(${-1.08 * +d.dataset.n}em)`; });
+    const priceOf = (rub, factor) => Math.round(rub * factor).toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
+    const roll = (el, factor, animate) => {
+      const text = priceOf(+el.dataset.price, factor);
+      el.setAttribute('aria-label', text); el.innerHTML = digits(text);
+      if (!animate || still()) { el.classList.add('still'); settle(el); requestAnimationFrame(() => el.classList.remove('still')); return; }
+      requestAnimationFrame(() => requestAnimationFrame(() => settle(el)));
+    };
+    $$('[data-price]').forEach(el => roll(el, 1, false));
+    term.addEventListener('click', e => {
+      const b = e.target.closest('button[data-term]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      $$('button', term).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      place();
+      $$('[data-price]').forEach(el => roll(el, +b.dataset.factor, true));
+      $$('[data-per]').forEach(s => { s.hidden = s.dataset.per !== b.dataset.term; });
+    });
+    place(); addEventListener('resize', place); document.fonts?.ready.then(place);
+    if ('ResizeObserver' in window) new ResizeObserver(place).observe(term);
+  }
 })();

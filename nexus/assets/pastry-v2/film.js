@@ -31,7 +31,11 @@ window.PFILM = (() => {
       cam.style.transform = `translate(${vp.clientWidth / 2 - cx * s}px, ${vp.clientHeight / 2 - cy * s}px) scale(${s})`;
     };
     /* координаты элемента в «мире» камеры: окно iframe + его место в мире */
-    const world = el => { const r = el.getBoundingClientRect(), fr = el.ownerDocument.defaultView.frameElement; return {x: r.left + (fr ? fr.offsetLeft : 0), y: r.top + (fr ? fr.offsetTop : 0), w: r.width, h: r.height}; };
+    const world = el => {
+      const fr = el.ownerDocument.defaultView.frameElement;
+      if (!fr) { let x = 0, y = 0, n = el; while (n && n !== cam) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {x, y, w: el.offsetWidth, h: el.offsetHeight}; }
+      const r = el.getBoundingClientRect(); return {x: r.left + fr.offsetLeft, y: r.top + fr.offsetTop, w: r.width, h: r.height};
+    };
     const ro = new ResizeObserver(() => apply(0)); ro.observe(vp);
     const e = {
       bound(x) { bound = x === null ? null : {x}; },
@@ -95,7 +99,9 @@ window.PFILM = (() => {
         if (big) { await e.cur(big); await e.click(big); await wait(400); }
         const chooser = $('#sfChooseDate', S); await e.cur(chooser); await e.click(chooser);
         phase('date'); await until(f.frame('storefront'), d => $$('#sfCalendar .sf-day.available', d).length > 0, f.t, wait);
-        const day = $('#sfCalendar .sf-day.available', S); await e.cur(day); await e.click(day); await wait(500);
+        const day = $('#sfCalendar .sf-day.available', S); await e.cur(day); await e.click(day); await wait(450);
+        const next = $('#sfDateNext', S); if (next) { await e.cur(next, 700); await e.click(next); }
+        await until(f.frame('storefront'), d => $('#sfOrderForm [name="customerName"]', d)?.offsetParent, f.t, wait);
         phase('form');
         const name = $('#sfOrderForm [name="customerName"]', S);
         await e.focus(name, 1.45, 800); await e.cur(name, 600, .2); await e.click(name); await e.type(name, 'Анна (пример)');
@@ -173,13 +179,9 @@ window.PFILM = (() => {
         const list = $('#cxCatalogLayout [data-layout="list"]', C);
         if (list) { await Promise.all([e.focus(list, 1.7, 1000, -120, 40), e.cur(list, 1000)]); await e.click(list); await wait(700); await e.fit(900); }
         const item = byText($$('#cxCatalog .cx-item', C), 'Эклеры') || $$('#cxCatalog .cx-item', C)[3];
-        const edit = $('.button', item);
-        await Promise.all([e.focus(item, 1.3, 900), e.cur(edit, 900)]); await e.click(edit);
-        await until(f.frame('cabinet'), d => $('#cxItemDialog', d)?.open, f.t, wait); await wait(300);
-        const hide = $('#cxItemForm [name="hidden"]', C)?.closest('label');
-        await Promise.all([e.focus(hide, 1.5, 900), e.cur(hide, 900, .1)]); await e.click(hide); await wait(400);
-        const save = $('#cxItemForm button[type="submit"]', C); await e.cur(save, 800); await e.click(save);
-        await until(f.frame('cabinet'), d => !$('#cxItemDialog', d)?.open, f.t, wait); await e.fit(900);
+        const toggle = $('.cx-item-switch input', item);
+        await Promise.all([e.focus(item, 1.3, 900), e.cur(toggle, 900)]); await e.click(toggle);
+        await until(f.frame('cabinet'), d => byText($$('#cxCatalog .cx-item', d), 'Эклеры')?.classList.contains('is-hidden'), f.t, wait); await wait(500); await e.fit(900);
         const again = byText($$('#cxCatalog .cx-item', C), 'Эклеры');
         await Promise.all([e.focus(again, 1.35, 900), e.cur(again, 900, .5, .5)]);
         await wait(2400);
@@ -204,21 +206,37 @@ window.PFILM = (() => {
       },
       hash: 'storefront'
     },
-    /* лист ожидания: дата освободилась — «Связались» */
+    /* лист ожидания: пишем клиенту в Telegram, клиент отвечает → в кабинете «Связались» */
     waitlist: {
-      world: W, apps: [['cabinet', 0]],
+      world: W * 2 + GAP, apps: [],
       async run(e, wait, f) {
-        const C = f.doc('cabinet'); await e.fit(0); await wait(600);
+        const R = f.root, chat = $('.film-tg', R), input = $('.film-tg-input', R), state = $('.film-tg-state', R);
+        const out = $('[data-tg="out"]', R), typing = $('[data-tg="typing"]', R), answer = $('[data-tg="in"]', R);
+        const show = (el, on) => { el.hidden = !on; if (on) { el.classList.remove('in-on'); void el.offsetWidth; el.classList.add('in-on'); } };
+        const text = document.documentElement.lang === 'en' && out.dataset.textEn ? out.dataset.textEn : out.dataset.text;
+        [out, typing, answer].forEach(el => show(el, false)); input.value = ''; state.dataset.mode = 'on';
+        e.bound(0); await e.fit(0); await wait(700);
+        await Promise.all([e.focus(chat, 1.08, 1000), e.cur(input, 1000, .25)]); await e.click(input);
+        await e.type(input, text, 34);
+        const send = $('.film-tg-send', R); await e.cur(send, 600); await e.click(send);
+        input.value = ''; show(out, true); await wait(900);
+        state.dataset.mode = 'typing'; show(typing, true); await wait(1700);
+        show(typing, false); state.dataset.mode = 'on'; show(answer, true); await wait(1900);
+        /* камера отъезжает в кабинет: клиент ответил — отмечаем «Связались» */
+        e.bound(null); const loading = e.view(W + GAP / 2, H / 2, .5, 1300);
+        await f.load('cabinet', W + GAP); await loading;
+        const C = f.doc('cabinet');
+        e.bound(W + GAP); await e.fit(1100);
         const nav = $('.cx-nav [data-section="waitlist"]', C);
         await Promise.all([e.focus(nav, 1.6, 900, 140, 120), e.cur(nav, 900)]); await e.click(nav);
         await until(f.frame('cabinet'), d => $$('#cxWaitlist .cx-wait', d).length > 0, f.t, wait); await e.fit(900);
         const row = $('#cxWaitlist .cx-wait', C), done = byText($$('.cx-wait-actions button', row), 'Связались');
-        await Promise.all([e.focus(row, 1.45, 1000), e.cur(done, 1000)]); await e.click(done);
+        await Promise.all([e.focus(row, 1.2, 1000), e.cur(done, 1000)]); await e.click(done);
         await wait(1300); const again = $('#cxWaitlist .cx-wait', C);
-        await Promise.all([e.focus(again, 1.45, 900), e.cur($('.cx-status', again) || again, 900)]);
+        await Promise.all([e.focus(again, 1.2, 900), e.cur($('.cx-status', again) || again, 900)]);
         await wait(2400);
       },
-      hash: 'waitlist'
+      still(e, f) { $$('.film-tg [data-tg]', f.root).forEach(el => { el.hidden = el.dataset.tg === 'typing'; }); }
     }
   };
 

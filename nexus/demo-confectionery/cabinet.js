@@ -60,6 +60,12 @@ function icon(path) {
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); shape.setAttribute('d', path); svg.append(shape);
   return svg;
 }
+// Line icons from the lab design (24×24, stroke).
+const ICONS = { phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2', telegram:'m21 4-18 7 7 2.5M21 4l-4 16-7-6.5M21 4 10 13.5V19l3-3',
+  chat:'M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z', mail:'M3 6h18v12H3zM3 7l9 6 9-6', users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7',
+  copy:'M9 9h11v11H9zM5 15H4V4h11v1', clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', arrow:'M5 12h14m-6-6 6 6-6 6' };
+const CONTACT_ICONS = { phone:'phone', telegram:'telegram', whatsapp:'chat', vk:'users', email:'mail' };
+function ico(name) { const svg = icon(ICONS[name] || ICONS.chat); svg.setAttribute('class', 'cx-ic'); return svg; }
 const money = minor => minor === null || minor === undefined ? '' : `${(minor / 100).toLocaleString('ru-RU', { maximumFractionDigits:2 })} ₽`;
 const dateText = (date, options = { day:'numeric', month:'long', weekday:'short' }) => new Intl.DateTimeFormat('ru-RU', { ...options, timeZone:'UTC' }).format(new Date(`${date}T00:00:00Z`));
 const timeText = value => new Intl.DateTimeFormat('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }).format(new Date(value));
@@ -369,20 +375,20 @@ function renderOverview() {
   const need = orders.filter(order => order.status === 'new').sort((a, b) => a.date.localeCompare(b.date));
   const active = orders.filter(ACTIVE), next = active.filter(order => order.status !== 'new').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
   const waiting = waitlist.filter(entry => entry.status === 'waiting');
-  const day = date => dateText(date, { day:'numeric', month:'short', weekday:'short' });
+  const day = date => `${dateText(date, { day:'numeric', month:'short' })} · ${dateText(date, { weekday:'short' })}`;
   const needCard = order => {
     const href = contactLink(order.contactMethod, order.contactValue);
     return h('article', { class:'cx-ov-need' },
       h('button', { type:'button', class:'cx-ov-need-open', onclick:() => openOrder(order.id), 'aria-label':`Заказ №${order.number}, ${order.itemTitle}` },
         h('small', { class:'cx-ov-day' }, day(order.date)), h('b', {}, `№${order.number} · ${order.itemTitle}`), h('small', {}, `${orderWhat(order)} · ${order.customerName}`)),
       h('div', { class:'cx-ov-need-actions' },
-        href ? h('a', { class:'button primary compact-button', href, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, order.contactMethod === 'phone' ? 'Позвонить' : 'Написать') : null,
+        href ? h('a', { class:'button primary compact-button', href, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, ico(CONTACT_ICONS[order.contactMethod]), order.contactMethod === 'phone' ? 'Позвонить' : 'Написать') : null,
         can('manageOrders') ? h('button', { type:'button', class:'button ghost compact-button', onclick:event => markContacted(order, event.currentTarget) }, 'Связались') : null));
   };
   const needBlock = h('section', { class:'cx-ov-col' }, h('h2', { class:'cx-ov-h' }, 'Нужно связаться', need.length ? h('span', { class:'cx-badge' }, String(need.length)) : null),
     ...(need.length ? need.map(needCard) : [h('p', { class:'cx-ov-empty' }, 'Новых заявок нет — все клиенты получили ответ.')]));
   const nextBlock = next.length ? [h('h2', { class:'cx-ov-h' }, 'Скоро выдача'), h('div', { class:'cx-ov-next' }, ...next.map(order =>
-    h('button', { type:'button', onclick:() => openOrder(order.id) }, h('small', { class:'cx-ov-day' }, day(order.date)), h('b', {}, `№${order.number} ${order.itemTitle}`), orderStatusPill(order.status))))] : [];
+    h('button', { type:'button', onclick:() => openOrder(order.id) }, h('small', { class:'cx-ov-day' }, dateText(order.date, { day:'numeric', month:'short' })), h('b', {}, `№${order.number} ${order.itemTitle}`), orderStatusPill(order.status))))] : [];
   const weekStrip = h('div', { class:`cx-ov-week${layout === 'week' ? ' is-sheet' : ''}` }, ...week.map(entry => {
     const off = entry.status === 'unavailable' && !entry.usedUnits, used = entry.usedUnits || 0, cap = entry.capacity || 0;
     const dayOrders = orders.filter(order => order.date === entry.date && ACTIVE(order));
@@ -397,9 +403,12 @@ function renderOverview() {
   const storeCard = h('div', { class:'cx-ov-store' }, h('span', { class:'cx-ov-store-ic', 'aria-hidden':'true' }, icon('M3 9 5 4h14l2 5M3 9h18v11H3zM3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0')),
     h('div', {}, h('b', {}, storefront.published ? (storefront.acceptingOrders ? 'Витрина принимает заявки' : 'Заявки онлайн выключены') : 'Витрина не опубликована'),
       h('small', {}, `${location.host}${state.context.publicPath}`)),
-    storefront.published ? h('button', { type:'button', class:'button ghost compact-button', onclick:() => copyPublicUrl() }, 'Скопировать ссылку')
+    storefront.published ? h('button', { type:'button', class:'button ghost compact-button cx-copy', onclick:() => copyPublicUrl() }, ico('copy'), 'Скопировать')
       : h('button', { type:'button', class:'button primary compact-button', onclick:() => showView('storefront') }, 'К витрине'));
-  const waitNote = waiting.length ? h('div', { class:'cx-ov-wait' }, h('span', {}, h('b', {}, `${waiting.length} ${plural(waiting.length, 'человек', 'человека', 'человек')}`), ' в листе ожидания'),
+  const firstWait = waiting.slice().sort((a, b) => a.date.localeCompare(b.date))[0];
+  const waitNote = waiting.length ? h('div', { class:'cx-ov-wait' }, ico('clock'), h('span', {}, h('b', {}, firstWait.customerName),
+      waiting.length > 1 ? ` и ещё ${waiting.length - 1} ${plural(waiting.length - 1, 'человек', 'человека', 'человек')}` : '',
+      ` ${waiting.length > 1 ? 'ждут' : 'ждёт'} ${dateText(firstWait.date, { day:'numeric', month:'long' })} — дата занята.`),
     h('button', { type:'button', class:'button ghost compact-button', onclick:() => showView('waitlist') }, 'Лист ожидания')) : null;
   const firstPickup = next[0] ? `ближайшая выдача ${dateText(next[0].date, { day:'numeric', month:'long' })}: №${next[0].number} ${next[0].itemTitle}` : 'ближайших выдач нет';
   const summary = `${need.length ? `${need.length} ${plural(need.length, 'новая заявка ждёт', 'новые заявки ждут', 'новых заявок ждут')} ответа` : 'Новых заявок нет'} · ${active.length} ${plural(active.length, 'заказ', 'заказа', 'заказов')} в работе · ${firstPickup}`;
@@ -424,8 +433,22 @@ function renderOverview() {
 // ---------- orders ----------
 const FILTERS =[['', 'Текущие'], ['new', 'Новые'], ['confirmed', 'Подтверждённые'], ['in_progress', 'В работе'], ['ready', 'Готовы'], ['completed', 'Выданы'], ['cancelled', 'Отменённые']];
 function renderFilters() {
+  const counts = state.orderCounts || {};
   $('#cxOrderFilters').replaceChildren(...FILTERS.map(([value, label]) => h('button', { type:'button', class:state.filter === value ? 'active' : '', 'aria-pressed':String(state.filter === value),
-    onclick:() => { state.filter = value; renderFilters(); void loadOrders(); } }, label)));
+    onclick:() => { state.filter = value; renderFilters(); void loadOrders(); } }, label, counts[value] ? h('small', { class:'cx-filter-count' }, String(counts[value])) : null)));
+}
+// Counts for the chips come from the «current» list, which holds every open order.
+function countOrders(orders) {
+  const counts = { '':orders.length };
+  for (const order of orders) counts[order.status] = (counts[order.status] || 0) + 1;
+  state.orderCounts = counts;
+}
+// Search by number, item, customer, contact or date («5 декабря»).
+function searchOrders(orders) {
+  const query = (state.query || '').trim().toLowerCase().replace(/^№\s*/u, '');
+  if (!query) return orders;
+  return orders.filter(order => [String(order.number), order.itemTitle, orderWhat(order), order.customerName, order.contactValue,
+    dateText(order.date, { day:'numeric', month:'long' })].join(' ').toLowerCase().includes(query));
 }
 
 async function loadOrders({ quiet = false } = {}) {
@@ -434,7 +457,8 @@ async function loadOrders({ quiet = false } = {}) {
   if (!quiet) setState(host, 'Загружаем заказы…', 'loading');
   try {
     const data = await api(`orders${state.filter ? `?status=${state.filter}` : ''}`);
-    state.orders = data.orders;
+    state.orders = data.orders; state.ordersToday = data.today;
+    if (!state.filter) { countOrders(data.orders); renderFilters(); }
     state.context.onboarding.summary = { ...state.context.onboarding.summary, ...data.summary };
     renderShell(); setState(host, ''); renderOrders(data.today);
   } catch (error) {
@@ -446,9 +470,14 @@ function orderStatusPill(status) {
   return h('span', { class:`cx-status cx-status-${status}` }, state.context.options.statuses[status] || status);
 }
 
-function renderOrders(today) {
-  const list = $('#cxOrders'), orders = state.orders;
+function renderOrders(today = state.ordersToday) {
+  const list = $('#cxOrders'), orders = searchOrders(state.orders);
   $('#cxManualNote').hidden = !orders.some(order => order.status === 'new');
+  if (!orders.length && state.orders.length) {
+    list.replaceChildren(h('div', { class:'empty-state cx-empty' }, h('h3', {}, 'Ничего не нашлось'), h('p', {}, `По запросу «${state.query.trim()}» заказов нет.`),
+      h('button', { class:'button ghost compact-button', type:'button', onclick:() => { state.query = ''; $('#cxOrderSearch').value = ''; renderOrders(); } }, 'Сбросить поиск')));
+    return;
+  }
   if (!orders.length) {
     const ready = state.context.onboarding.published;
     list.replaceChildren(h('div', { class:'empty-state cx-empty' },
@@ -488,7 +517,7 @@ function renderOrders(today) {
     const soon = order.date <= today && !['completed','cancelled'].includes(order.status);
     return h('article', { class:`cx-order${order.status === 'new' ? ' is-new' : ''}` },
       h('button', { class:'cx-order-open', type:'button', onclick:() => openOrder(order.id), 'aria-label':`Заказ №${order.number}, ${order.itemTitle}` },
-        h('span', { class:'cx-order-date' }, h('strong', {}, dateText(order.date, { day:'numeric', month:'short' })), h('small', {}, dateText(order.date, { weekday:'short' }))),
+        h('span', { class:'cx-order-date' }, h('strong', {}, String(Number(order.date.slice(8)))), h('small', {}, `${dateText(order.date, { month:'short' })} · ${dateText(order.date, { weekday:'short' })}`)),
         h('span', { class:'cx-order-main' },
           h('span', { class:'cx-order-title' }, h('b', {}, `№${order.number}`), ' ', order.itemTitle),
           h('small', {}, order.lines?.length > 1 ? order.lines.map(line => `${line.itemTitle} × ${line.quantity}`).join(', ')
@@ -496,7 +525,8 @@ function renderOrders(today) {
           h('small', {}, order.customerName, order.pickupWindow ? ` · ${order.pickupWindow}` : '', order.customerId ? h('em', { class:'cx-buyer' }, ' · кабинет покупателя') : null,
             order.discountPercent ? h('em', { class:'cx-buyer' }, ` · скидка ${order.discountPercent}%`) : null, soon ? h('em', { class:'cx-soon' }, ' · срок сегодня или прошёл') : null)),
         h('span', { class:'cx-order-side' }, orderStatusPill(order.status), order.status === 'new' ? h('small', { class:'cx-need-contact' }, 'Нужно связаться') : null)),
-      h('div', { class:'cx-order-contact' }, contactNode(order.contactMethod, order.contactValue)));
+      h('div', { class:'cx-order-contact' }, contactNode(order.contactMethod, order.contactValue)),
+      h('span', { class:'cx-order-sum' }, order.estimateMinor === null || order.estimateMinor === undefined ? '' : `${order.estimateFrom ? 'от' : '≈'} ${money(order.discountPercent ? order.totalMinor : order.estimateMinor)}`));
   }));
 }
 
@@ -563,7 +593,7 @@ async function loadCalendar() {
 
 function renderCalendar() {
   const { dates, month, today } = state.calendar;
-  $('#cxMonthTitle').textContent = new Intl.DateTimeFormat('ru-RU', { month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
+  $('#cxMonthTitle').textContent = new Intl.DateTimeFormat('ru-RU', { month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(`${month}-01T00:00:00Z`)).replace(/\s*г\.$/u, '');
   const offset = (new Date(`${month}-01T00:00:00Z`).getUTCDay() + 6) % 7;
   const head = WEEKDAYS.map(day => h('span', { class:'cx-weekday', role:'columnheader' }, day));
   const blanks = Array.from({ length:offset }, () => h('span', { class:'cx-day-blank', 'aria-hidden':'true' }));
@@ -571,10 +601,13 @@ function renderCalendar() {
     const capacity = Number.isInteger(day.capacity) ? day.capacity : state.calendar.calendar.dailyCapacity;
     const counts = day.orders === null ? `. Лимит: ${capacity}` : `. Заказов: ${day.orders}${day.waiting ? `, в ожидании: ${day.waiting}` : ''}`;
     const label = `${dateText(day.date)}: ${DATE_STATE[day.status]}${day.reason ? `, ${REASONS[day.reason]}` : ''}${counts}`;
-    return h('button', { type:'button', role:'gridcell', class:`cx-day ${day.status}${day.date === today ? ' today' : ''}${state.selectedDate === day.date ? ' selected' : ''}`, 'aria-label':label,
-      disabled:!can('manageCalendar'), onclick:() => openDate(day) },
+    const note = day.override?.note || (['day_off','closed','booked'].includes(day.reason) && day.date >= today ? REASONS[day.reason] : '');
+    return h('button', { type:'button', role:'gridcell', class:`cx-day ${day.status}${day.reason === 'day_off' ? ' day-off' : ''}${day.date < today ? ' past' : ''}${day.date === today ? ' today' : ''}${state.selectedDate === day.date ? ' selected' : ''}`, 'aria-label':label,
+      disabled:!can('manageCalendar') && !can('viewOrders'), onclick:() => openDate(day) },
       h('b', {}, Number(day.date.slice(8))),
-      h('small', {}, day.status === 'unavailable' && !day.orders ? '—' : day.usedUnits === null ? `лимит ${capacity}` : `${day.usedUnits}/${capacity}`),
+      h('small', {}, day.status === 'unavailable' && !day.orders ? '' : day.usedUnits === null ? `лимит ${capacity}` : `${day.usedUnits}/${capacity}`),
+      day.orders ? h('span', { class:'cx-day-dots', 'aria-hidden':'true' }, ...Array.from({ length:Math.min(day.orders, 5) }, () => h('i'))) : null,
+      note ? h('em', { class:'cx-day-note' }, note.charAt(0).toUpperCase() + note.slice(1)) : null,
       day.waiting ? h('i', { class:'cx-day-wait', title:`В листе ожидания: ${day.waiting}` }, day.waiting) : null,
       day.override ? h('i', { class:'cx-day-mark', 'aria-hidden':'true' }) : null);
   });
@@ -619,9 +652,13 @@ function parseWindows(value) {
 }
 
 function openDate(day) {
-  if (!can('manageCalendar')) return;
+  if (!can('manageCalendar') && !can('viewOrders')) return;
   state.selectedDate = day.date; renderCalendar();
   const form = $('#cxDateForm'); form.hidden = false;
+  void renderDayOrders(day);
+  $('#cxDateRules').hidden = !can('manageCalendar');
+  if (matchMedia('(max-width:1100px)').matches) form.scrollIntoView({ block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (!can('manageCalendar')) { $('#cxDateTitle').textContent = dateText(day.date); $('#cxDateLoad').textContent = ''; return; }
   $('#cxDateTitle').textContent = dateText(day.date);
   $('#cxDateLoad').textContent = `${DATE_STATE[day.status]}${day.reason ? ` — ${REASONS[day.reason]}` : ''}.`
     + (day.orders === null ? '' : ` Заказов: ${day.orders}, занято слотов: ${day.usedUnits}${day.waiting ? `, в листе ожидания: ${day.waiting}` : ''}.`);
@@ -630,7 +667,31 @@ function openDate(day) {
   form.elements.capacity.value = day.override?.capacity ?? '';
   form.elements.note.value = day.override?.note || '';
   syncDateCapacity();
-  form.elements.kind[0].focus();
+}
+// The calendar as a navigator: the day's orders with time, customer and contact; a tap opens the order card.
+async function renderDayOrders(day) {
+  const host = $('#cxDayOrders');
+  host.hidden = !can('viewOrders');
+  if (host.hidden) return;
+  host.replaceChildren(h('p', { class:'cx-hint' }, 'Загружаем заказы…'));
+  try {
+    const data = await api('orders');
+    if (state.selectedDate !== day.date) return;
+    const orders = data.orders.filter(order => order.date === day.date)
+      .sort((a, b) => (a.pickupWindow || '99').localeCompare(b.pickupWindow || '99') || a.number - b.number);
+    const label = dateText(day.date, { day:'numeric', month:'long' });
+    host.replaceChildren(h('h4', {}, 'Заказы на дату', orders.length ? h('span', { class:'cx-badge' }, String(orders.length)) : null),
+      ...(orders.length ? orders.map(order => h('article', { class:`cx-day-order${order.status === 'new' ? ' is-new' : ''}` },
+        h('button', { type:'button', class:'cx-day-order-open', onclick:() => openOrder(order.id), 'aria-label':`Открыть заказ №${order.number}, ${order.itemTitle}` },
+          h('span', { class:'cx-day-order-time' }, order.pickupWindow || 'весь день'),
+          h('span', { class:'cx-day-order-main' }, h('b', {}, `№${order.number} · ${order.itemTitle}`), h('small', {}, `${orderWhat(order)} · ${order.customerName}`)),
+          orderStatusPill(order.status)),
+        h('div', { class:'cx-day-order-contact' }, contactNode(order.contactMethod, order.contactValue))))
+        : [h('p', { class:'cx-day-empty' }, 'На эту дату заказов нет.')]),
+      orders.length ? h('button', { type:'button', class:'text-button cx-day-all', onclick:() => {
+        state.filter = ''; state.query = label; $('#cxOrderSearch').value = label; showView('orders');
+      } }, `Все заказы ${label} в «Заказах»`, ico('arrow')) : null);
+  } catch (error) { if (state.selectedDate === day.date) host.replaceChildren(h('p', { class:'cx-hint' }, error.message)); }
 }
 function syncDateCapacity() {
   const kind = $('#cxDateForm').elements.kind.value;
@@ -645,7 +706,7 @@ async function loadCatalog() {
   try { state.items = (await api('catalog')).items; setState(host, ''); renderCatalog(); }
   catch (error) { setState(host, error.message, 'error'); }
 }
-const mediaUrl = id => `./media/${id}.svg`;
+const DEMO_MEDIA_EXT = {}; const mediaUrl = id => `./media/${id}${DEMO_MEDIA_EXT[id] || '.svg'}`;
 function priceText(item) {
   if (item.priceMinor === null && !item.sizes.some(size => size.priceMinor !== null)) return 'Цена по запросу';
   const prices = [item.priceMinor, ...item.sizes.map(size => size.priceMinor)].filter(value => value !== null);
@@ -667,10 +728,33 @@ function renderCatalog() {
     return;
   }
   list.replaceChildren(...state.items.map(item => h('article', { class:`cx-item${item.status === 'hidden' ? ' is-hidden' : ''}` },
-    h('div', { class:'cx-item-photo' }, item.mediaIds[0] ? h('img', { src:mediaUrl(item.mediaIds[0]), alt:'', loading:'lazy' }) : h('span', { 'aria-hidden':'true' }, item.title.slice(0, 1))),
-    h('div', { class:'cx-item-body' }, h('h3', {}, item.title), h('p', {}, item.summary || 'Без краткого описания'),
-      h('strong', {}, priceText(item)), item.status === 'hidden' ? h('small', { class:'cx-hidden-tag' }, 'Скрыто с витрины') : null),
-    can('manageCatalog') ? h('button', { class:'button ghost compact-button', type:'button', onclick:() => openItem(item) }, 'Изменить') : null)));
+    h('div', { class:'cx-item-photo' }, item.mediaIds[0] ? h('img', { src:mediaUrl(item.mediaIds[0]), alt:'', loading:'lazy' }) : h('span', { 'aria-hidden':'true' }, item.title.slice(0, 1)),
+      Number.isInteger(item.leadDays) ? h('small', { class:'cx-item-lead' }, ico('clock'), `${item.leadDays} дн.`) : null,
+      item.status === 'hidden' ? h('small', { class:'cx-hidden-tag' }, 'Скрыто с витрины') : null),
+    h('div', { class:'cx-item-body' }, h('h3', {}, item.title), h('p', {}, item.summary || 'Без краткого описания'), h('strong', {}, priceText(item))),
+    can('manageCatalog') ? h('div', { class:'cx-item-foot' },
+      h('label', { class:'cx-item-switch' }, h('input', { type:'checkbox', role:'switch', checked:item.status !== 'hidden', 'aria-label':`«${item.title}» на витрине`,
+        onchange:event => toggleItem(item, event.currentTarget) }), h('span', {}, 'На витрине')),
+      h('button', { class:'button ghost compact-button', type:'button', onclick:() => openItem(item) }, 'Изменить')) : null)));
+}
+// Show or hide an item right from its card: the same save as the editor, only the status changes.
+const rubles = minor => minor === null || minor === undefined ? null : minor / 100;
+function itemBody(item) {
+  const options = list => (list || []).map(option => ({ label:option.label, price:rubles(option.priceMinor) }));
+  return { title:item.title, summary:item.summary || '', description:item.description || '', composition:item.composition || '', unit:item.unit || 'шт.', notes:item.notes || '',
+    price:rubles(item.priceMinor), priceFrom:item.priceFrom === true, leadDays:Number.isInteger(item.leadDays) ? item.leadDays : null, capacityUnits:item.capacityUnits || 1,
+    minQuantity:item.minQuantity || 1, maxQuantity:item.maxQuantity || 50, sizes:options(item.sizes), decorations:options(item.decorations), fillings:options(item.fillings),
+    mediaIds:item.mediaIds || [], photoAutoplay:item.photoAutoplay, sortOrder:item.sortOrder ?? 0, status:item.status };
+}
+async function toggleItem(item, input) {
+  const status = input.checked ? 'active' : 'hidden';
+  input.disabled = true;
+  try {
+    const saved = await api(`catalog/${item.id}`, { method:'PUT', body:{ ...itemBody(item), status, revision:item.revision } });
+    Object.assign(item, saved && saved.id ? saved : { status, revision:(item.revision || 0) + 1 });
+    toast(status === 'active' ? `«${item.title}» снова на витрине` : `«${item.title}» скрыто с витрины`);
+    renderCatalog(); refreshPreview(); void loadContext();
+  } catch (error) { input.checked = !input.checked; input.disabled = false; toast(error.message, true); }
 }
 
 const optionLines = options => options.map(option => option.priceMinor === null ? option.label : `${option.label} — ${option.priceMinor / 100}`).join('\n');
@@ -1337,12 +1421,15 @@ function renderWaitlist() {
   }
   list.replaceChildren(...state.waitlist.map(entry => {
     const freed = entry.status === 'waiting' && ['available','few'].includes(entry.dateStatus);
+    const href = contactLink(entry.contactMethod, entry.contactValue), method = state.context.options.contactMethods[entry.contactMethod] || entry.contactMethod;
     return h('article', { class:`cx-wait${freed ? ' is-freed' : ''}` },
-      h('div', { class:'cx-wait-date' }, h('strong', {}, dateText(entry.date, { day:'numeric', month:'short' })), h('small', {}, DATE_STATE[entry.dateStatus])),
-      h('div', { class:'cx-wait-main' }, h('strong', {}, entry.customerName), contactNode(entry.contactMethod, entry.contactValue),
-        h('small', {}, [entry.itemTitle, entry.note].filter(Boolean).join(' · ') || 'Без комментария'),
+      h('span', { class:'cx-wait-av', 'aria-hidden':'true' }, (entry.customerName || '·').trim().charAt(0).toUpperCase()),
+      h('div', { class:'cx-wait-main' }, h('strong', {}, entry.customerName), h('small', {}, `${method} · ${entry.contactValue}`),
         freed ? h('p', { class:'cx-need-contact' }, 'Дата освободилась — свяжитесь с клиентом') : null),
-      h('div', { class:'cx-wait-actions' }, h('span', { class:'cx-status' }, statuses[entry.status]),
+      h('div', { class:'cx-wait-date' }, h('strong', {}, dateText(entry.date, { day:'numeric', month:'short' })), h('small', {}, entry.itemTitle || DATE_STATE[entry.dateStatus])),
+      h('p', { class:'cx-wait-note' }, entry.note ? `«${entry.note}»` : ''),
+      h('div', { class:'cx-wait-actions' }, h('span', { class:`cx-status cx-status-wait-${entry.status}` }, statuses[entry.status]),
+        href ? h('a', { class:'button ghost compact-button', href, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, ico(CONTACT_ICONS[entry.contactMethod]), entry.contactMethod === 'phone' ? 'Позвонить' : 'Написать') : null,
         ...(can('manageWaitlist') ? ['contacted','closed'].filter(status => status !== entry.status).map(status => h('button', { type:'button', class:'button ghost compact-button',
           onclick:async event => { busy(event.currentTarget, true); try { await api(`waitlist/${entry.id}/status`, { method:'POST', body:{ status } }); await loadWaitlist(); void loadContext(); } catch (error) { toast(error.message, true); busy(event.currentTarget, false); } } },
           status === 'contacted' ? 'Связались' : 'Закрыть')) : [])));
@@ -1618,6 +1705,7 @@ function bindEvents() {
     location.replace('/');
   });
   $('#cxOrdersRefresh').addEventListener('click', () => loadOrders());
+  $('#cxOrderSearch').addEventListener('input', event => { state.query = event.currentTarget.value; renderOrders(); });
   $('#cxOverviewRefresh').addEventListener('click', () => loadOverview());
   $$('#cxCatalogLayout button').forEach(button => button.addEventListener('click', () => setLayout('catalog', button.dataset.layout)));
   $('#cxOrderDialog').addEventListener('close', () => $('#cxOrderPanel').replaceChildren());

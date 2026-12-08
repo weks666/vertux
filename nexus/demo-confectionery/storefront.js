@@ -38,7 +38,7 @@ const money = minor => `${(minor / 100).toLocaleString('ru-RU', { maximumFractio
 const dateText = (date, options = { day:'numeric', month:'long', weekday:'long' }) => new Intl.DateTimeFormat('ru-RU', { ...options, timeZone:'UTC' }).format(new Date(`${date}T00:00:00Z`));
 const monthShift = (month, delta) => { const date = new Date(`${month}-01T00:00:00Z`); date.setUTCMonth(date.getUTCMonth() + delta); return date.toISOString().slice(0, 7); };
 const addDays = (date, days) => { const value = new Date(`${date}T00:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); };
-const media = id => `${state.shop.mediaBase}${id}.svg`;
+const DEMO_MEDIA_EXT = {}; const media = id => `${state.shop.mediaBase}${id}${DEMO_MEDIA_EXT[id] || '.svg'}`;
 const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/gu, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
 async function request(path, body, method = body ? 'POST' : 'GET') {
@@ -125,8 +125,8 @@ function renderShop() {
   applyTheme(shop.theme); applyAccent(shop.accentColor); applyLook(shop);
   $('#sfName').textContent = shop.name; $('#sfTagline').textContent = shop.tagline; $('#sfTagline').hidden = !shop.tagline;
   $('#sfLogo').replaceChildren(shop.logoMediaId ? h('img', { src:media(shop.logoMediaId), alt:'' }) : shop.name.slice(0, 1));
-  $('#sfQuick').replaceChildren(...QUICK_CONTACTS.map(([key, label]) => [label, contactHref(key, shop.contacts?.[key] || '')]).filter(([, href]) => href).slice(0, 2)
-    .map(([label, href]) => h('a', { class:'sf-pill', href, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, label)));
+  $('#sfQuick').replaceChildren(...QUICK_CONTACTS.map(([key, label]) => [label, contactHref(key, shop.contacts?.[key] || ''), key]).filter(([, href]) => href).slice(0, 2)
+    .map(([label, href, key]) => h('a', { class:'sf-pill sf-quick-link', href, 'aria-label':label, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, icon(CONTACT_ICONS[key] || 'phone'), h('span', { class:'sf-hide-m' }, label))));
   const ordering = state.shop.accepting || demoOnly();
   $('#sfEyebrow').textContent = shop.formatLabel || 'Кондитерская'; $('#sfEyebrow').hidden = !shop.formatLabel;
   $('#sfHeroTitle').textContent = shop.tagline || shop.name;
@@ -144,8 +144,8 @@ function renderShop() {
   if(state.shop.demo){const entry=$('#sfDemoCabinet');entry.hidden=false;entry.onclick=showDemoCabinet;}
   if (state.shop.demo) $('#sfDemoBanner').textContent = `Это демо витрины для «${shop.name}». Мы собрали его из публичных постов вашего канала, чтобы показать, как клиенты будут выбирать десерт и дату. Заявки отсюда не отправляются. Демо удалится ${dateText(state.shop.demo.expiresAt.slice(0, 10), { day:'numeric', month:'long' })}.`;
   $('#sfClosedBanner').hidden = state.shop.preview || state.shop.accepting;
-  $('#sfHeroAction').textContent = ordering ? shop.action : 'Посмотреть каталог';
-  $('#sfCatalogNote').textContent = cartOn() ? 'Добавьте изделия в корзину, затем выберите дату для всего заказа.' : 'Нажмите на изделие, чтобы увидеть подробности и выбрать дату.';
+  $('#sfHeroActionText').textContent = ordering ? 'Выбрать изделие' : 'Посмотреть каталог';
+  $('#sfCatalogNote').textContent = ordering ? 'Нажмите на изделие, чтобы увидеть подробности и выбрать дату.' : 'Нажмите на изделие, чтобы увидеть подробности.';
   renderCatalog(catalog);
   renderContacts(shop.contacts);
   renderTools();
@@ -185,7 +185,7 @@ function renderCatalog(catalog) {
     return;
   }
   const accepting = state.shop.accepting || demoOnly();
-  const cta = !accepting ? 'Подробнее' : cartOn() ? 'Выбрать' : 'Выбрать дату';
+  const cta = !accepting ? 'Подробнее' : 'Выбрать дату';
   // «+» on the card only with the owner's cart; a tap on the card opens the item as before.
   const quickAdd = accepting && cartOn() && !(editor.on && editor.canCatalog);
   host.replaceChildren(...catalog.map((item, index) => {
@@ -196,10 +196,10 @@ function renderCatalog(catalog) {
       h('button', { type:'button', class:'sf-card-open', onclick:() => openCard(item), 'aria-label':`${item.title}, ${priceText(item)} — ${editor.on && editor.canCatalog ? 'изменить' : 'подробнее'}` },
         h('span', { class:'sf-card-photo' }, item.mediaIds[0] ? h('img', { src:media(item.mediaIds[0]), alt:'', loading:'lazy', draggable:'false' }) : h('span', { class:'sf-card-placeholder', 'aria-hidden':'true' }, item.title.slice(0, 1)),
           lead ? h('span', { class:'sf-card-badge' }, clockIcon(), `${lead} ${plural(lead, 'день', 'дня', 'дней')}`) : null),
-        h('span', { class:'sf-card-body' }, h('b', { class:'sf-card-price' }, priceText(item)), h('strong', {}, item.title),
+        h('span', { class:'sf-card-body' }, h('b', { class:'sf-card-price' }, priceText(item), item.minQuantity > 1 ? ` · от ${item.minQuantity} ${item.unit || 'шт.'}` : ''), h('strong', {}, item.title),
           item.summary ? h('span', { class:'sf-card-summary' }, item.summary) : null,
           h('span', { class:'sf-card-meta' }, lead ? h('span', { class:'sf-card-lead' }, clockIcon(), `Срок от ${lead} ${plural(lead, 'дня', 'дней', 'дней')}`) : h('span'),
-            h('span', { class:'sf-card-cta', 'aria-hidden':'true' }, cta, ' →')))),
+            h('span', { class:'sf-card-cta', 'aria-hidden':'true' }, cta, icon('arrow', 'sf-arr'))))),
       quickAdd ? h('span', { class:'sf-card-ctl' }, cardControl(item)) : null,
       canMove ? h('div', { class:'sf-card-tools' },
         h('button', { type:'button', class:'sf-handle', 'aria-label':`Переместить «${item.title}». Стрелки меняют место`, title:'Перетащите, чтобы поменять порядок', onkeydown:event => moveByKey(event, item.id) }, '⋮⋮'),
@@ -219,12 +219,32 @@ function clockIcon() {
 // around the card and stays while the item is in the cart. Removing it plays the way back. ----------
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS = { plus:'M12 5v14M5 12h14', minus:'M5 12h14', check:'M5 12.5l4.5 4.5L19 7' };
-function icon(name) {
-  const svg = document.createElementNS(SVG_NS, 'svg'), path = document.createElementNS(SVG_NS, 'path');
+// Icons of the lab design (08.12): several shapes each, drawn as SVG children (no inline styles).
+const GLYPHS = {
+  cart:[['path',{d:'M3 4h2l2.2 11h10.6L20 8H6.2'}],['circle',{cx:9,cy:19.5,r:1.5}],['circle',{cx:17,cy:19.5,r:1.5}]],
+  telegram:[['path',{d:'m21 4-3 15-6-4.5-3 3v-5l9-7-11 6-4-1.5L21 4Z'}]],
+  phone:[['path',{d:'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z'}]],
+  chat:[['path',{d:'M4 19.5 5.3 16A8 8 0 1 1 8 18.7L4 19.5Z'}],['path',{d:'M9 9.5c.5 2.2 2.3 4 4.5 4.5l1.3-1.2 1.9.8'}]],
+  users:[['circle',{cx:9,cy:8,r:3.5}],['path',{d:'M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5'}],['path',{d:'M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.8c2.2.6 3.6 2.4 4 5.2'}]],
+  mail:[['rect',{x:3,y:5,width:18,height:14,rx:2}],['path',{d:'m3.5 6.5 8.5 6.5 8.5-6.5'}]],
+  camera:[['rect',{x:3,y:3,width:18,height:18,rx:5}],['circle',{cx:12,cy:12,r:4}],['circle',{cx:17.3,cy:6.7,r:.6}]],
+  arrow:[['path',{d:'M5 12h14m-6-6 6 6-6 6'}]],
+  pin:[['path',{d:'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z'}],['circle',{cx:12,cy:9.5,r:2.5}]],
+  clock:[['circle',{cx:12,cy:12,r:9}],['path',{d:'M12 7v5l3 2'}]],
+  x:[['path',{d:'M6 6l12 12M18 6 6 18'}]]
+};
+function icon(name, extra = '') {
+  const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('sf-ic');
-  path.setAttribute('d', ICONS[name]); svg.append(path);
+  if (extra) svg.classList.add(extra);
+  for (const [tag, attrs] of GLYPHS[name] || [['path', { d:ICONS[name] }]]) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+    svg.append(node);
+  }
   return svg;
 }
+const CONTACT_ICONS = { phone:'phone', telegram:'telegram', whatsapp:'chat', vk:'users', instagram:'camera', email:'mail' };
 function runLine() {
   const svg = document.createElementNS(SVG_NS, 'svg'), rect = document.createElementNS(SVG_NS, 'rect');
   svg.setAttribute('aria-hidden', 'true'); svg.classList.add('sf-run');
@@ -321,21 +341,34 @@ function openCard(item) {
   else openItem(item);
 }
 
+// Contacts as a full-width band: the address and hours as a line, every way to reach the shop as a chip.
 function renderContacts(contacts) {
-  const labels = { phone:'Телефон', telegram:'Telegram', whatsapp:'WhatsApp', vk:'ВКонтакте', instagram:'Instagram', email:'Почта', address:'Адрес', hours:'Часы работы' };
-  const entries = Object.entries(labels).filter(([key]) => contacts?.[key]);
-  $('#sfContactList').replaceChildren(...(entries.length ? entries.flatMap(([key, label]) => {
-    const href = contactHref(key, contacts[key]);
-    return [h('dt', {}, label), h('dd', {}, href ? h('a', { href, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, contacts[key]) : contacts[key])];
-  }) : [h('dd', {}, 'Контакты появятся позже.')]));
+  const labels = { telegram:'Telegram', phone:'Телефон', whatsapp:'WhatsApp', vk:'ВКонтакте', instagram:'Instagram', email:'Почта' };
+  const place = [contacts?.address, contacts?.hours].filter(Boolean);
+  const links = Object.entries(labels).filter(([key]) => contacts?.[key]).map(([key, label]) => {
+    const href = contactHref(key, contacts[key]), body = [icon(CONTACT_ICONS[key]), h('span', {}, contacts[key])];
+    return href ? h('a', { class:'sf-pill sf-contact-chip', href, title:label, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, ...body)
+      : h('span', { class:'sf-pill sf-contact-chip', title:label }, ...body);
+  });
+  $('#sfContactPlace').replaceChildren(...(place.length ? place.flatMap((text, index) => [index ? h('span', { class:'sf-dot', 'aria-hidden':'true' }, '·') : null, h('span', {}, text)]).filter(Boolean)
+    : [links.length ? '' : 'Контакты появятся позже.']));
+  $('#sfContactLinks').replaceChildren(...links);
 }
 
 // ---------- item dialog ----------
+const STEP_ORDER = ['details', 'date', 'form'];
 function showPane(name) {
+  const dialog = $('#sfItemDialog'), before = dialog.open ? dialog.getBoundingClientRect().height : 0;
   $$('#sfItemDialog .sf-pane').forEach(pane => { pane.hidden = pane.dataset.pane !== name; });
-  const step = { cart:'details', done:'form' }[name] || name;
-  $('.sf-steps [data-step="details"]').textContent = state.checkout ? 'Корзина' : 'Изделие';
-  $$('.sf-steps span').forEach(item => item.classList.toggle('active', item.dataset.step === step));
+  const step = { cart:'details', done:'form' }[name] || name, at = name === 'done' ? STEP_ORDER.length : STEP_ORDER.indexOf(step);
+  $('.sf-steps [data-step="details"] em').textContent = state.checkout ? 'Корзина' : 'Изделие';
+  $$('.sf-steps span').forEach((item, index) => { item.classList.toggle('active', index === at); item.classList.toggle('done', index < at); });
+  dialog.dataset.pane = name;
+  // The window fits its content; between steps its height changes smoothly instead of jumping.
+  if (before && !still() && dialog.animate) {
+    const after = dialog.getBoundingClientRect().height;
+    if (Math.abs(after - before) > 2) dialog.animate([{ height:`${before}px` }, { height:`${after}px` }], { duration:280, easing:'cubic-bezier(.2,.8,.2,1)' });
+  }
   const pane = $(`.sf-pane[data-pane="${name}"]`), heading = pane.querySelector('h2') || pane;
   heading.setAttribute('tabindex', '-1');
   heading.focus();
@@ -405,13 +438,20 @@ function renderChoices(item) {
   host.replaceChildren(...groups);
   host.hidden = !groups.length;
 }
+// Pieces sold by six step by six, the rest one by one (as in the lab).
+const qtyStep = item => item.minQuantity >= 6 ? item.minQuantity : 1;
 function updateItemTotal() {
-  const item = state.item, quantity = item.minQuantity, estimate = lineEstimate(item, { ...state.choice, quantity });
-  const unit = quantity > 1 ? ` за ${quantity} ${item.unit}` : '';
+  const item = state.item, quantity = state.qty, estimate = lineEstimate(item, { ...state.choice, quantity });
+  $('#sfQtyValue').textContent = String(quantity);
+  $('#sfQtyDec').disabled = quantity <= item.minQuantity; $('#sfQtyInc').disabled = quantity >= item.maxQuantity;
   $('#sfItemTotal').replaceChildren(...(estimate
-    ? [h('span', {}, 'Итого ориентировочно'), h('strong', {}, `${estimate.from ? 'от ' : ''}${money(estimate.minor)}${unit}`)]
-    : [h('span', {}, 'Стоимость назовёт кондитерская')]));
-  if (cartOn() && $('#sfCartConfig').isConnected) updateCartEstimate();
+    ? [h('span', {}, 'Итого ориентировочно'), h('strong', {}, `${estimate.from ? 'от ' : ''}${money(estimate.minor)}`)]
+    : [h('span', {}, 'Стоимость'), h('strong', {}, 'назовёт кондитерская')]));
+}
+function changeQty(delta) {
+  const item = state.item; if (!item) return;
+  state.qty = Math.min(item.maxQuantity, Math.max(item.minQuantity, state.qty + delta * qtyStep(item)));
+  updateItemTotal();
 }
 
 function openItem(item) {
@@ -426,55 +466,41 @@ function openItem(item) {
   const facts = [['Состав и начинка', item.composition],
     ['Срок изготовления', lead ? `заказ минимум за ${lead} ${plural(lead, 'день', 'дня', 'дней')}` : 'можно заказать на ближайшие свободные даты'], ['Примечания', item.notes]].filter(([, value]) => value);
   $('#sfItemFacts').replaceChildren(...facts.flatMap(([term, value]) => [h('dt', {}, term), h('dd', {}, value)]));
+  state.qty = item.minQuantity;
   renderChoices(item);
+  $('#sfQtyLabel').textContent = `Количество${item.minQuantity > 1 ? ` · от ${item.minQuantity}` : ''}${item.maxQuantity < 999 ? ` до ${item.maxQuantity}` : ''}`;
+  $('#sfCartError').textContent = '';
   updateItemTotal();
-  const chooser = $('#sfChooseDate'), ordering = state.shop.accepting || demoOnly();
-  chooser.hidden = !ordering || cartOn();
-  chooser.textContent = demoOnly() ? 'Посмотреть календарь (предпросмотр)' : 'Выбрать дату';
-  $('#sfCartConfig').hidden = !ordering || !cartOn();
-  $('#sfItemCta').classList.toggle('is-cart', cartOn());
-  $('#sfItemTotal').hidden = cartOn();
-  if (cartOn()) renderCartConfig(item);
+  const ordering = state.shop.accepting || demoOnly();
+  $('#sfQtyField').hidden = !ordering;
+  $('#sfChooseDate').hidden = !ordering;
+  $('#sfChooseDateText').textContent = demoOnly() ? 'Посмотреть календарь' : 'Выбрать дату';
+  $('#sfAddToCart').hidden = !ordering || !cartOn();
   if (!$('#sfItemDialog').open) $('#sfItemDialog').showModal();
   showPane('details');
 }
 const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? few : many;
 
 // ---------- cart ----------
-function renderCartConfig(item) {
-  const form = $('#sfCartConfig');
-  form.reset();
-  $('#sfCartChoices').replaceChildren();
-  $('#sfCartChoices').hidden = true;
-  const quantity = form.elements.quantity;
-  quantity.min = String(item.minQuantity); quantity.max = String(item.maxQuantity); quantity.value = String(item.minQuantity);
-  $('#sfCartError').textContent = ''; $('#sfCartAdded').hidden = true;
-  updateCartEstimate();
-}
-const configLine = () => {
-  const form = $('#sfCartConfig');
-  const choice = state.choice || {};
-  return { itemId:state.item.id, size:choice.size || '', filling:choice.filling || '', decoration:choice.decoration || '',
-    quantity:Math.floor(Number(form.elements.quantity.value)) || 0 };
-};
-function updateCartEstimate() {
-  const line = configLine();
-  $('#sfCartEstimate').textContent = estimateText([lineEstimate(state.item, { ...line, quantity:Math.max(1, line.quantity) })]);
-}
-function addToCart(event) {
-  event.preventDefault();
-  const item = state.item, line = configLine(), error = $('#sfCartError');
+function putInCart(replace = false) {
+  const item = state.item, choice = state.choice || {}, error = $('#sfCartError');
   error.textContent = '';
-  if (line.quantity < item.minQuantity || line.quantity > item.maxQuantity) { error.textContent = `Количество: от ${item.minQuantity} до ${item.maxQuantity} ${item.unit}.`; return; }
+  const line = { itemId:item.id, size:choice.size || '', filling:choice.filling || '', decoration:choice.decoration || '', quantity:state.qty };
   const same = state.cart.find(entry => entry.itemId === line.itemId && entry.size === line.size && entry.filling === line.filling && entry.decoration === line.decoration);
-  if (same) same.quantity = Math.min(item.maxQuantity, same.quantity + line.quantity);
-  else if (state.cart.length >= 10) { error.textContent = 'В корзине уже 10 позиций. Оформите этот заказ, а остальное — следующей заявкой.'; return; }
+  // «Выбрать дату» on the item card sets the amount chosen there; «В корзину» adds to it.
+  if (same) same.quantity = Math.min(item.maxQuantity, replace ? line.quantity : same.quantity + line.quantity);
+  else if (state.cart.length >= 10) { error.textContent = 'В корзине уже 10 позиций. Оформите этот заказ, а остальное — следующей заявкой.'; return false; }
   else state.cart.push({ key:uuid(), ...line });
-  saveCart();
-  const added = $('#sfCartAdded');
-  added.replaceChildren(`«${item.title}» в корзине. `, h('button', { type:'button', class:'sf-link', onclick:openCart }, 'Перейти в корзину'),
-    ' или ', h('button', { type:'button', class:'sf-link', onclick:() => $('#sfItemDialog').close() }, 'выбрать ещё'));
-  added.hidden = false;
+  saveCart(); bumpCart();
+  return true;
+}
+function addToCart() { if (putInCart()) openCart(); }
+function chooseItemDate() {
+  if (cartOn() && (state.shop.accepting || demoOnly())) {
+    if (!putInCart(true)) return;
+    state.checkout = true; state.item = null; state.date = null; state.requestId = '';
+  }
+  chooseDateStep();
 }
 function openCart() {
   state.checkout = true; state.item = null; state.date = null; state.requestId = '';
@@ -488,32 +514,44 @@ function renderCart() {
   const entries = cartEntries(), list = $('#sfCartList');
   $('#sfCartCheckout').hidden = !entries.length || !(state.shop.accepting || demoOnly());
   if (!entries.length) {
-    list.replaceChildren(h('li', { class:'sf-cart-empty' }, 'Корзина пуста. Выберите изделие в каталоге.'));
-    $('#sfCartTotal').textContent = '';
+    list.replaceChildren(h('li', { class:'sf-cart-empty' }, icon('cart'), h('strong', {}, 'Корзина пуста'), h('span', {}, 'Добавьте изделия — дату выберете одну для всего заказа.'),
+      h('button', { type:'button', class:'sf-button', onclick:() => $('#sfItemDialog').close() }, 'К каталогу')));
+    $('#sfCartTotal').replaceChildren();
     return;
   }
   list.replaceChildren(...entries.map(({ line, item }) => {
     const estimate = lineEstimate(item, line);
     return h('li', { class:'sf-cart-line' },
       h('span', { class:'sf-cart-photo' }, item.mediaIds[0] ? h('img', { src:media(item.mediaIds[0]), alt:'' }) : h('span', { class:'sf-card-placeholder', 'aria-hidden':'true' }, item.title.slice(0, 1))),
-      h('span', { class:'sf-cart-copy' }, h('strong', {}, item.title), h('small', {}, optionsText(line) || 'Варианты не выбраны'),
-        h('small', {}, estimate ? `${estimate.from ? 'от ' : ''}${money(estimate.minor)}` : 'Цена по запросу')),
-      h('input', { class:'sf-cart-qty', type:'number', inputmode:'numeric', min:String(item.minQuantity), max:String(item.maxQuantity), value:String(line.quantity),
-        'aria-label':`Количество: ${item.title}`, onchange:event => {
-          line.quantity = Math.min(item.maxQuantity, Math.max(item.minQuantity, Math.floor(Number(event.currentTarget.value)) || item.minQuantity));
-          saveCart(); renderCart();
-        } }),
+      h('span', { class:'sf-cart-copy' }, h('strong', {}, item.title), h('small', {}, optionsText(line) || item.summary || 'Без вариантов')),
+      h('span', { class:'sf-stepper sf-cart-qty', role:'group', 'aria-label':`Количество: ${item.title}` },
+        h('button', { type:'button', 'aria-label':`Меньше: ${item.title}`, disabled:line.quantity <= item.minQuantity, onclick:() => {
+          line.quantity = Math.max(item.minQuantity, line.quantity - qtyStep(item)); saveCart(); renderCart(); } }, icon('minus')),
+        h('output', {}, String(line.quantity)),
+        h('button', { type:'button', 'aria-label':`Больше: ${item.title}`, disabled:line.quantity >= item.maxQuantity, onclick:() => {
+          line.quantity = Math.min(item.maxQuantity, line.quantity + qtyStep(item)); saveCart(); renderCart(); } }, icon('plus'))),
+      h('b', { class:'sf-cart-sum' }, estimate ? `${estimate.from ? 'от ' : ''}${money(estimate.minor)}` : '—'),
       h('button', { type:'button', class:'sf-cart-remove', 'aria-label':`Убрать из корзины: ${item.title}`, onclick:() => {
         state.cart = state.cart.filter(entry => entry.key !== line.key); saveCart(); renderCart();
         $('#sfCartList button, #sfCartCheckout')?.focus();
-      } }, '×'));
+      } }, icon('x')));
   }));
-  $('#sfCartTotal').textContent = estimateText(entries.map(({ line, item }) => lineEstimate(item, line)));
+  const sum = estimateSum(entries.map(({ line, item }) => lineEstimate(item, line)));
+  $('#sfCartTotal').replaceChildren(h('span', {}, 'Ориентировочно'), h('strong', {}, sum ? `${sum.from ? 'от ' : ''}${money(sum.minor)}` : 'по запросу'));
+}
+// The sum of known estimates; «from» when any line is open-ended or unknown.
+function estimateSum(estimates) {
+  const known = estimates.filter(Boolean);
+  if (!known.length) return null;
+  return { minor:known.reduce((total, value) => total + value.minor, 0), from:known.some(value => value.from) || known.length < estimates.length };
 }
 // The whole order needs the longest lead time of its items.
 const orderLead = () => Math.max(state.shop.calendar.leadDays || 0, ...(state.checkout ? cartEntries().map(({ item }) => item.leadDays || 0) : [state.item.leadDays || 0]));
 function chooseDateStep() {
   const lead = orderLead();
+  state.date = null; state.dateStatus = null;
+  $('#sfDateBack').textContent = state.checkout ? 'Корзина' : 'Изделие';
+  syncDatePick();
   $('#sfLeadNote').textContent = lead ? `Ближайшая дата — через ${lead} ${plural(lead, 'день', 'дня', 'дней')}: столько нужно на изготовление.` : 'Выберите свободную дату.';
   state.month = addDays(state.shop.today, lead).slice(0, 7); showPane('date'); void loadMonth();
 }
@@ -547,11 +585,27 @@ function renderMonth(dates) {
     ...WEEKDAYS.map(day => h('span', { class:'sf-weekday', role:'columnheader' }, day)),
     ...Array.from({ length:offset }, () => h('span', { 'aria-hidden':'true' })),
     ...dates.map(day => h('button', { type:'button', role:'gridcell', class:`sf-day ${day.status}${state.date === day.date ? ' selected' : ''}`,
-      disabled:day.status === 'unavailable', 'aria-label':`${dateText(day.date)}: ${DATE_LABEL[day.status]}`, 'aria-pressed':String(state.date === day.date),
-      onclick:() => chooseDate(day) }, h('b', {}, Number(day.date.slice(8))), day.status === 'few' ? h('small', {}, 'мало') : day.status === 'full' ? h('small', {}, 'занято') : null)));
+      disabled:day.status === 'unavailable', 'data-date':day.date, 'aria-label':`${dateText(day.date)}: ${DATE_LABEL[day.status]}`, 'aria-pressed':String(state.date === day.date),
+      onclick:() => pickDate(day) }, h('b', {}, Number(day.date.slice(8))), day.status === 'few' ? h('small', {}, 'мало мест') : day.status === 'full' ? h('small', {}, 'занято') : null)));
+}
+// A tap marks the day; «Дальше» goes to the request. A busy day leads to the waitlist instead.
+function pickDate(day) {
+  state.date = day.date; state.dateStatus = day.status;
+  $$('#sfCalendar .sf-day').forEach(button => { const on = button.dataset.date === day.date; button.classList.toggle('selected', on); button.setAttribute('aria-pressed', String(on)); });
+  syncDatePick();
+}
+function syncDatePick() {
+  const picked = state.date, full = state.dateStatus === 'full';
+  $('#sfDatePicked strong').textContent = picked ? dateText(picked, { weekday:'short', day:'numeric', month:'long' }) : 'не выбрана';
+  $('#sfDateNext').disabled = !picked;
+  $('#sfDateNextText').textContent = full ? 'В лист ожидания' : 'Дальше';
+  const note = $('#sfWaitNote');
+  note.hidden = !full;
+  if (full) note.replaceChildren(icon('clock'), h('span', {}, h('b', {}, `${dateText(picked, { day:'numeric', month:'long' })} занято.`), ' Оставьте контакт — кондитерская напишет, если дата освободится.'));
 }
 
 async function chooseDate(day) {
+  if (!day?.date) return;
   state.date = day.date; state.dateStatus = day.status;
   state.mode = day.status === 'full' ? 'waitlist' : 'order';
   state.requestId = uuid();
@@ -593,15 +647,15 @@ function renderForm() {
   $('#sfChoiceRow').replaceChildren(...(checkout ? [] : [selectField('size', 'Размер', item.sizes), selectField('filling', 'Начинка', item.fillings), selectField('decoration', 'Оформление', item.decorations)].filter(Boolean)));
   // The choice made in the item card: shown as a line with «Изменить», sent by the
   // selects behind it (kept for the request, hidden from view).
-  const chosen = checkout ? '' : optionsText(state.choice || {});
+  const chosen = checkout ? '' : [optionsText(state.choice || {}), `${state.qty || item.minQuantity} ${item.unit || 'шт.'}`].filter(Boolean).join(' · ');
   if (!checkout) for (const name of ['size', 'filling', 'decoration']) if (form.elements[name]) form.elements[name].value = state.choice?.[name] || '';
   $('#sfChoiceRow').hidden = true;
   $('#sfFormChoice').hidden = waitlist || !chosen;
   $('#sfFormChoice').replaceChildren(...(chosen ? [h('span', {}, 'Ваш выбор: '), h('strong', {}, chosen),
     h('button', { type:'button', class:'sf-link', onclick:() => showPane('details') }, 'Изменить')] : []));
   const quantity = form.elements.quantity;
-  quantity.closest('label').hidden = waitlist || checkout;
-  if (!checkout) { quantity.min = String(item.minQuantity); quantity.max = String(item.maxQuantity); quantity.value = String(item.minQuantity); }
+  quantity.closest('label').hidden = true;
+  if (!checkout) { quantity.min = String(item.minQuantity); quantity.max = String(item.maxQuantity); quantity.value = String(state.qty || item.minQuantity); }
   renderPickup();
   // A signed-in customer's details fill in by themselves.
   const profile = state.account?.profile;
@@ -611,7 +665,7 @@ function renderForm() {
   // «Как связаться» — chips, as the item choices; one is always picked.
   const methods = Object.entries(state.shop.contactMethods), picked = methods.some(([key]) => key === profile?.contactMethod) ? profile.contactMethod : methods[0]?.[0];
   $('#sfContactMethod').replaceChildren(...methods.map(([key, label]) => h('label', { class:'sf-option' },
-    h('input', { type:'radio', name:'contactMethod', value:key, checked:key === picked }), h('span', {}, label))));
+    h('input', { type:'radio', name:'contactMethod', value:key, checked:key === picked }), h('span', {}, icon(CONTACT_ICONS[key] || 'chat'), label))));
   if (profile) $('#sfContactValue').value = profile.contactValue;
   syncContactHint();
   const offer = $('#sfAccountOffer');
@@ -1047,9 +1101,11 @@ function bind() {
     if (target === 'cart') renderCart();
     showPane(target); if (target === 'date') void loadMonth();
   }));
-  $('#sfChooseDate').addEventListener('click', chooseDateStep);
-  $('#sfCartConfig').addEventListener('submit', addToCart);
-  $('#sfCartConfig').addEventListener('input', updateCartEstimate);
+  $('#sfChooseDate').addEventListener('click', chooseItemDate);
+  $('#sfAddToCart').addEventListener('click', addToCart);
+  $('#sfQtyDec').addEventListener('click', () => changeQty(-1));
+  $('#sfQtyInc').addEventListener('click', () => changeQty(1));
+  $('#sfDateNext').addEventListener('click', () => { if (state.date) void chooseDate({ date:state.date, status:state.dateStatus }); });
   $('#sfCartCheckout').addEventListener('click', chooseDateStep);
   $('#sfCartButton').addEventListener('click', openCart);
   $('#sfAccountButton').addEventListener('click', () => openAccount());

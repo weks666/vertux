@@ -5,18 +5,18 @@
   "source": {
     "repository": "vertux-nexus",
     "path": "app",
-    "commit": "6b4560e34a4c1739311b577043c5c4569583efc6",
+    "commit": "c0b2652b4523fdb286d971f52275794b84967729",
     "workingTreeChanges": false
   },
   "data": "fictional, generated in the browser by demo-api.js",
   "files": {
     "lib/confectionery/model.mjs": "f2db5277f2d3bd1eabcec84325176d62cbe61a2eecff2717fbc0f42f66578775",
-    "public/confectionery/cabinet.css": "7831aa5edc6f02cd634e8df1070f6dee379c913c25c1ffebc9620180af5325da",
-    "public/confectionery/cabinet.html": "948346fbc92a08132be1b77b49171bb60fcb7b023d31295c4f8489c7c72fbca1",
-    "public/confectionery/cabinet.js": "73e71bbd5db62d2ffcb5571381b4a19941901c8333f4ddeee6a547ae350b5f5e",
-    "public/confectionery/storefront.css": "c5b740f49e87f68a39dac14069705fb8232dc5d129b5cf753879d8a11d76de1d",
-    "public/confectionery/storefront.html": "221c49a40318746ff6c1f1c5911054a6658f3575da1231e1cef96fca1158f938",
-    "public/confectionery/storefront.js": "408f7d0691c7d6efb5ab96aa9f87b048527a95a1339142a7b5c9199a2d1179c7",
+    "public/confectionery/cabinet.css": "d329eafd9fdc81322cceaeae3c5d4e334095ed4bf183f981a3b7cfc9cf7d2a7e",
+    "public/confectionery/cabinet.html": "8515af10309845fee566aa6b6f5b8416fa9c44754c71d60ed70f5fe371268f53",
+    "public/confectionery/cabinet.js": "3ec7068201e469980d9e75e2caf4bd2d68d9af85d21c2e54ff58ac581547e33d",
+    "public/confectionery/storefront.css": "c3359caf76a8f73d31792d238cd07733f59ff6a966d98cd963463bd6bd3287c2",
+    "public/confectionery/storefront.html": "8b944be40da7154df265d354ce6e2c5e56db1c667b1b9591540990c3b0ed7749",
+    "public/confectionery/storefront.js": "e37df6e92d8f08c8293773fcb35b9fe71eadefbeccc587041ba0014a1e76dd3d",
     "public/fonts/CormorantGaramond-OFL.txt": "6f5a41d57400577a50aae88475b11f292f3d7de78ee7d5113c69577331d8ad31",
     "public/fonts/Rubik-OFL.txt": "bb570b94e04c282dc257b4cc6b209e2cb27c6dbc5d2e2e66465fa9ce715734ea",
     "public/fonts/choice-09472f217ad1.woff2": "09472f217ad1ebb61a7669cf532f9f2f80685e07652ee862fde9a79665aef479",
@@ -37,5 +37,6 @@
     "public/styles.css": "b76fe398589600c247f17c863bc548967e7256ffe679a6ade48e50300d7535a1",
     "public/toaster.css": "d52296623e553312e4fcc9c4b130da0cf8f66c2803e9cda6240ccb3530e190f3",
     "public/toaster.js": "a31e2a1b2ff142dcdef0801f17ebef41691e15944611e6031863368499a9ad8d"
-  }
+  },
+  "photos": {}
 }

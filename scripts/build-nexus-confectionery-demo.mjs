@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -23,6 +23,24 @@ await rm(output, {recursive:true, force:true});
 await mkdir(join(output, 'fonts'), {recursive:true});
 await mkdir(join(output, 'media'), {recursive:true});
 
+// Real dessert photos (08.12.2026): a file in scripts/confectionery-demo/photos/ with one of
+// these names replaces the drawn illustration of the same item; without it the SVG stays.
+const PHOTO_NAMES = {a0000000000000000000000000000001:'medovik', a0000000000000000000000000000002:'shokoladnyi', a0000000000000000000000000000003:'kapkeiki',
+  a0000000000000000000000000000004:'eklery', a0000000000000000000000000000005:'makaron', a0000000000000000000000000000006:'chizkeik',
+  c0ffee0000000000000000000000000b:'vitrina-1', c0ffee0000000000000000000000000c:'vitrina-2', c0ffee0000000000000000000000000d:'vitrina-3'};
+const photoDir = join(here, 'confectionery-demo/photos');
+const photoFiles = await readdir(photoDir).catch(() => []);
+const photos = {}, photoHashes = {};
+for (const [mediaId, name] of Object.entries(PHOTO_NAMES)) {
+  const file = ['webp', 'jpg', 'jpeg', 'png'].map(ext => `${name}.${ext}`).find(candidate => photoFiles.includes(candidate));
+  if (!file) continue;
+  const ext = file.slice(file.lastIndexOf('.'));
+  const bytes = await readFile(join(photoDir, file));
+  await writeFile(join(output, 'media', `${mediaId}${ext}`), bytes);
+  photos[mediaId] = ext; photoHashes[`scripts/confectionery-demo/photos/${file}`] = createHash('sha256').update(bytes).digest('hex');
+}
+const mediaExt = `const DEMO_MEDIA_EXT = ${JSON.stringify(photos)};`;
+
 // One stamp for every demo asset, so a rebuilt demo never mixes cached files.
 const V = `v=${new Date().toISOString().slice(0, 10).replaceAll('-', '')}${Date.now().toString(36).slice(-4)}`;
 const demoScript = `<script type="module" src="./demo-api.js?${V}"></script>\n  `;
@@ -38,13 +56,15 @@ await writeFile(join(output, 'storefront.html'), storefrontHtml);
 
 let storefrontJs = (await source('public/confectionery/storefront.js')).toString('utf8');
 // Demo media are SVG illustrations, so the static file needs its extension.
-storefrontJs = replaceRequired(storefrontJs, 'const media = id => `${state.shop.mediaBase}${id}`;', 'const media = id => `${state.shop.mediaBase}${id}.svg`;', 'storefront media');
+storefrontJs = replaceRequired(storefrontJs, 'const media = id => `${state.shop.mediaBase}${id}`;', `${mediaExt} const media = id => \`\${state.shop.mediaBase}\${id}\${DEMO_MEDIA_EXT[id] || '.svg'}\`;`, 'storefront media');
 await writeFile(join(output, 'storefront.js'), storefrontJs);
 await copyFile(join(app, 'public/confectionery/storefront.css'), join(output, 'storefront.css')); await source('public/confectionery/storefront.css');
 
 let cabinetHtml = (await source('public/confectionery/cabinet.html')).toString('utf8');
 cabinetHtml = replaceRequired(cabinetHtml, 'href="/icon.svg"', 'href="./icon.svg"', 'cabinet icon');
 cabinetHtml = replaceRequired(cabinetHtml, 'href="/fonts/fonts.css"', 'href="./fonts/fonts.css"', 'cabinet fonts');
+// Кабинет 1.9.0 (08.12.2026) в теме «Сливки» тоже на Rubik, как витрина.
+cabinetHtml = replaceRequired(cabinetHtml, 'href="/fonts/rubik.css"', 'href="./fonts/rubik.css"', 'cabinet display font');
 cabinetHtml = replaceRequired(cabinetHtml, 'href="/styles.css"', `href="./styles.css?${V}"`, 'cabinet base styles');
 cabinetHtml = cabinetHtml.replace(/href="\/confectionery\/cabinet\.css[^"]*"/u, `href="./cabinet.css?${V}"`)
   .replace(/\s*<script src="\/service-module\/[^"]+" defer><\/script>/u, '')
@@ -60,7 +80,7 @@ await writeFile(join(output, 'cabinet.html'), cabinetHtml);
 let cabinetJs = (await source('public/confectionery/cabinet.js')).toString('utf8');
 cabinetJs = replaceRequired(cabinetJs, "import { createAccountServiceAdapter } from '/account-service-adapter.js';", "const createAccountServiceAdapter = () => ({}); // Service Center is not part of the website demo.", 'service adapter import');
 cabinetJs = replaceRequired(cabinetJs, "const productId = location.pathname.split('/')[2] || '';", "const productId = '00000000-0000-4000-8000-00000000c0de';", 'cabinet product');
-cabinetJs = replaceRequired(cabinetJs, 'const mediaUrl = id => `${state.context.publicPath}/media/${id}`;', 'const mediaUrl = id => `./media/${id}.svg`;', 'cabinet media');
+cabinetJs = replaceRequired(cabinetJs, 'const mediaUrl = id => `${state.context.publicPath}/media/${id}`;', `${mediaExt} const mediaUrl = id => \`./media/\${id}\${DEMO_MEDIA_EXT[id] || '.svg'}\`;`, 'cabinet media');
 await writeFile(join(output, 'cabinet.js'), cabinetJs);
 // The «Патиссери» cabinet theme (30.11.2026) brings Cormorant Garamond from /fonts; in the demo the files sit next to it.
 let cabinetCss = (await source('public/confectionery/cabinet.css')).toString('utf8');
@@ -104,12 +124,12 @@ const illustrations = {
   c0ffee0000000000000000000000000c: svg(`${[[200,300,'#f7d070'],[400,280,'#f3a5b7'],[600,310,'#a7d58b']].map(([x, y, color]) => `<circle cx="${x}" cy="${y + 120}" r="110" fill="#fff6ec"/><path d="M${x - 70} ${y}h140l-18 120h-104z" fill="#e8a36a"/><circle cx="${x}" cy="${y - 20}" r="66" fill="${color}"/><circle cx="${x}" cy="${y - 80}" r="18" fill="#c1121f"/>`).join('')}`, ['#fff1e2','#ffe0c4']),
   c0ffee0000000000000000000000000d: svg(`${Array.from({length:36}, (_, i) => `<circle cx="${60 + (i % 6) * 136}" cy="${70 + Math.floor(i / 6) * 96}" r="${18 + (i % 3) * 6}" fill="${['#f3a5b7','#f7d070','#a7d58b','#c8b6f2'][i % 4]}" opacity=".85"/>`).join('')}<rect x="190" y="200" width="420" height="200" rx="40" fill="#fffaf5" opacity=".92"/><text x="400" y="318" text-anchor="middle" font-family="Georgia, serif" font-size="54" fill="#2a1a0e">Сладко</text>`, ['#fff7ef','#ffeede']),
 };
-for (const [name, body] of Object.entries(illustrations)) await writeFile(join(output, 'media', `${name}.svg`), body);
+for (const [name, body] of Object.entries(illustrations)) if (!photos[name]) await writeFile(join(output, 'media', `${name}.svg`), body);
 
 const nexusRepo = resolve(app, '..');
 const commit = git('rev-parse', 'HEAD');
 const dirty = Boolean(git('status', '--porcelain', '--', 'public/confectionery', 'lib/confectionery', 'public/styles.css'));
 await writeFile(join(output, 'source.json'), JSON.stringify({schemaVersion:1, kind:'confectionery-website-demo', builtAt:new Date().toISOString().slice(0, 10),
   source:{repository:'vertux-nexus', path:'app', commit, workingTreeChanges:dirty}, data:'fictional, generated in the browser by demo-api.js',
-  files:Object.fromEntries([...sources].sort())}, null, 2) + '\n');
-console.log(`Built confectionery demo from ${nexusRepo}${dirty ? ' (working tree with uncommitted changes)' : ''}: ${sources.size} source files, ${Object.keys(illustrations).length} illustrations.`);
+  files:Object.fromEntries([...sources].sort()), photos:photoHashes}, null, 2) + '\n');
+console.log(`Built confectionery demo from ${nexusRepo}${dirty ? ' (working tree with uncommitted changes)' : ''}: ${sources.size} source files, ${Object.keys(illustrations).length - Object.keys(photos).length} illustrations, ${Object.keys(photos).length} photos.`);

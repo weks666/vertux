@@ -39,7 +39,7 @@ export const confectioneryTierCard = tr => ({key, monthlyRubReference}, index) =
 // Product page, design approved in the Pastry lab on 30.11.2026 (variant «Сливки»):
 // photos in an arch, the customer journey and the cabinet sections as films on the real
 // storefront and cabinet (demo-confectionery, fictional data), formats as screens in perspective.
-const ic = name => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic">${({
+const ic = name => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic${name === 'arrow' ? ' arr' : ''}">${({
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   check:'<path d="m5 12 4 4L19 6"/>', arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
   receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -116,13 +116,29 @@ export function confectioneryPage({tr, plan}) {
     ['storefront', 'store', ['Витрина и домен', 'Storefront and domain'], ['Витрина прямо в кабинете: нажмите на блок, чтобы изменить его, перетащите торты, чтобы поменять порядок. Четыре темы — от светлых «Сливок» до тёмного «Шоколада» — и свой цвет, на «Расширенном» — свой домен.', 'The storefront right in your workspace: click a block to edit it, drag cakes to reorder them. Four themes, from the light «Cream» to the dark «Chocolate», and your own colour, plus your own domain on Extended.'],
       [['Своя ссылка для клиентов и соцсетей', 'Your own link for customers and social profiles'], ['Предпросмотр на компьютере и телефоне', 'Preview on desktop and phone'], ['Свой домен — на «Расширенном»', 'Your own domain on Extended']]],
     ['waitlist', 'clock', ['Лист ожидания', 'Waitlist'], ['Клиенты на занятые даты. Освободилась дата — сразу видно, кому написать.', 'Customers waiting for booked dates. When a date frees up, you see who to contact.'],
-      [['Клиенты на занятые даты', 'Customers for booked dates'], ['Освободилась дата — сразу видно, кому написать', 'A date frees up — you see who to contact']]],
+      [['Клиенты на занятые даты', 'Customers for booked dates'], ['Освободилась дата — сразу видно, кому написать', 'A date frees up — you see who to contact'], ['Написали клиенту — отметьте «Связались»', 'Messaged the customer — mark it “Contacted”']]],
   ];
+  /* лист ожидания: сначала переписка в Telegram (вымышленная), потом «Связались» в кабинете.
+     Текст, который «печатает» ролик, лежит в атрибутах на обоих языках: tr() даёт разметку, а не строку. */
+  const attr = value => String(value).replace(/&/gu, '&amp;').replace(/"/gu, '&quot;').replace(/</gu, '&lt;');
+  const tgOut = ['Татьяна, добрый день! На вашу дату освободилось место — испечём Медовик. Подтверждаете?', 'Hi Tatiana! A slot has opened up on your date, so we can bake the honey cake. Shall we confirm?'];
+  const tgChat = `<div class="film-tg" style="left:${(FILM_W - 900) / 2}px;top:56px" aria-hidden="true">
+    <div class="film-tg-head"><span class="film-tg-av">${tr('Т', 'T')}</span><span><b>${tr('Татьяна (пример)', 'Tatiana (example)')}</b><small class="film-tg-state"><span class="film-tg-on">${tr('в сети', 'online')}</span><span class="film-tg-typing">${tr('печатает…', 'typing…')}</span></small></span><em>Telegram</em></div>
+    <div class="film-tg-body">
+      <span class="film-tg-day">${tr('Вчера', 'Yesterday')}</span>
+      <p class="film-tg-msg in">${tr('Здравствуйте! Хотела Медовик, но моя дата уже занята. Записалась в лист ожидания — напишите, если место освободится.', 'Hello! I wanted the honey cake, but my date is already booked. I joined the waitlist — please message me if a slot opens up.')}<time>18:42</time></p>
+      <span class="film-tg-day">${tr('Сегодня', 'Today')}</span>
+      <p class="film-tg-msg out" data-tg="out" data-text="${attr(tgOut[0])}" data-text-en="${attr(tgOut[1])}" hidden>${tr(...tgOut)}<time>10:15</time></p>
+      <p class="film-tg-msg in film-tg-dots" data-tg="typing" hidden><i></i><i></i><i></i></p>
+      <p class="film-tg-msg in" data-tg="in" hidden>${tr('Да, подтверждаю! Заберу после 16:00. Спасибо, что написали!', 'Yes, please confirm! I’ll pick it up after 4 pm. Thanks for letting me know!')}<time>10:16</time></p>
+    </div>
+    <div class="film-tg-bar"><input class="film-tg-input" tabindex="-1" readonly><button class="film-tg-send" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-6.5zM12 13.5 20 4"/></svg></button></div>
+  </div>`;
   const feats = `<section class="wrap a2-sec a2-feats"><div class="a2-head"><h2><span>${tr('Кабинет владельца.', 'Your workspace.')}</span> <em>${tr('Всё, что нужно для заказов.', 'Everything an order needs.')}</em></h2><p>${tr('Без лишней CRM: только каталог, заявки, даты и клиенты, которые ждут. Ниже — настоящий кабинет на вымышленных данных, каждый раздел в деле.', 'No bloated CRM: just your catalogue, requests, dates and waiting customers. Below is the real workspace with fictional data, each section in action.')}</p></div>
   ${rows.map(([key, icon, title, text, facts], i) => `<div class="a2-row${i % 2 ? ' rev' : ''}">
     <div class="a2-txt" data-r><span class="a2-num">${String(i + 1).padStart(2, '0')}</span><span class="a2-ic">${ic(icon)}</span><h3>${tr(...title)}</h3><p>${tr(...text)}</p>
       <ul>${facts.map(([ru, en]) => `<li>${ic('check')}${tr(ru, en)}</li>`).join('')}</ul></div>
-    <div class="a2-stage" data-r="scale">${film(key)}</div></div>`).join('')}
+    <div class="a2-stage" data-r="scale">${key === 'waitlist' ? film(key, FILM_W * 2 + FILM_GAP, tgChat) : film(key)}</div></div>`).join('')}
   <div class="a2-row a2-row-dev">
     <div class="a2-txt" data-r><span class="a2-num">06</span><span class="a2-ic">${ic('phone')}</span><h3>${tr('С телефона и компьютера', 'On phone and desktop')}</h3><p>${tr('Кабинет и витрина работают в браузере — установка не нужна.', 'Both the workspace and the storefront run in the browser — nothing to install.')}</p>
       <ul><li>${ic('check')}${tr('Кабинет — с компьютера и телефона', 'The workspace — on desktop and phone')}</li><li>${ic('check')}${tr('Витрина — у клиента в браузере, по ссылке', 'The storefront — in the customer’s browser, by link')}</li></ul></div>
@@ -147,12 +163,13 @@ export function confectioneryPage({tr, plan}) {
   const cards = plan.tiers.map(({key, monthlyRubReference}, index) => {
     const copy = tierCopy[key], rub = monthlyRubReference == null ? null : Number(monthlyRubReference);
     return `<article class="s-plan${index === 0 ? ' is-main' : ''}" data-r style="--d:${index}">${index === 0 ? `<span class="s-plan-flag">${tr('Начните с него', 'Start here')}</span>` : ''}<p class="s-plan-tag">${tr(...copy.tag)}</p><h3>${tr(...copy.name)}</h3>`
-      + (rub ? `<div class="s-price">${terms.map(([id, factor, , , per, perEn], j) => `<span class="s-price-v${j ? '' : ' on'}" data-term="${id}"><strong>${sum(rub, factor)}</strong><span>₽</span><small>${tr(per, perEn)}</small></span>`).join('')}</div>` : `<div class="s-price is-text"><strong>${tr('по договорённости', 'by agreement')}</strong></div>`)
+      /* цена прокручивается цифрами при смене срока (pastry-v2.js), без JS видна цена за месяц */
+      + (rub ? `<div class="s-price"><strong data-price="${rub}" aria-label="${sum(rub, 1)}">${sum(rub, 1)}</strong><span>₽</span>${terms.map(([id, , , , per, perEn], j) => `<small data-per="${id}"${j ? ' hidden' : ''}>${tr(per, perEn)}</small>`).join('')}</div>` : `<div class="s-price is-text"><strong>${tr('по договорённости', 'by agreement')}</strong></div>`)
       + `<ul>${copy.items.map(([ru, en]) => `<li>${ic('check')}<span>${tr(ru, en)}</span></li>`).join('')}</ul>`
       + `<a class="b ${index === 0 ? 'b-pri' : ''} b-block" href="${rub ? SIGNUP : CONTACT}"${rub ? '' : ' target="_blank" rel="noopener noreferrer"'}>${tr(rub ? 'Перейти в Nexus' : 'Обсудить', rub ? 'Go to Nexus' : 'Discuss')}${ic('arrow')}</a></article>`;
   }).join('');
   const pricing = `<section class="wrap a2-sec" id="pricing"><div class="s-sec-head s-sec-head-c"><h2><span>${tr('Три тарифа.', 'Three plans.')}</span> <em>${tr('Начните с базового.', 'Start with Basic.')}</em></h2><p>${tr('В личном кабинете Nexus можно зарегистрироваться и посмотреть тарифы. Онлайн-оплата подписки пока недоступна.', 'You can create a Nexus account and browse plans. Online subscription payments are not available yet.')}</p>
-  <div class="pseg s-term" role="group" aria-label="Срок подписки" data-nx-aria-en="Subscription term" data-cf-term>${terms.map(([id, , ru, en, , , tag], i) => `<button type="button" data-term="${id}" aria-pressed="${i === 0}">${tr(ru, en)}${tag ? `<span class="tag">${tag}</span>` : ''}</button>`).join('')}</div></div>
+  <div class="pseg s-term" role="group" aria-label="Срок подписки" data-nx-aria-en="Subscription term" data-cf-term>${terms.map(([id, factor, ru, en, , , tag], i) => `<button type="button" data-term="${id}" data-factor="${factor}" aria-pressed="${i === 0}">${tr(ru, en)}${tag ? `<span class="tag">${tag}</span>` : ''}</button>`).join('')}</div></div>
   <div class="s-plans">${cards}</div>
   <p class="s-price-note">${tr('Цены указаны за месяц; за три месяца −10 %, год — по цене десяти месяцев. Подписка оплачивается за выбранный срок, без автоматического продления.', 'Prices are per month; three months are 10% off and a year costs ten months. The subscription covers the selected term, with no automatic renewal.')} <a href="confectionery-plans.html">${tr('Сравнить тарифы', 'Compare plans')}</a></p></section>`;
 

@@ -8,13 +8,14 @@
   <title>Pastry Workspace · Vertux Nexus</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./fonts/fonts.css">
-  <link rel="stylesheet" href="./styles.css?v=20261208gq7x">
-  <link rel="stylesheet" href="./cabinet.css?v=20261208gq7x">
-  <link rel="stylesheet" href="./toaster.css?v=20261208gq7x">
-  <script src="./toaster.js?v=20261208gq7x" defer></script>
-  <script type="module" src="./demo-api.js?v=20261208gq7x"></script>
-  <script type="module" src="./cabinet.js?v=20261208gq7x"></script>
-  <link rel="stylesheet" href="./demo.css?v=20261208gq7x">
+  <link rel="stylesheet" href="./fonts/rubik.css">
+  <link rel="stylesheet" href="./styles.css?v=202612087ku9">
+  <link rel="stylesheet" href="./cabinet.css?v=202612087ku9">
+  <link rel="stylesheet" href="./toaster.css?v=202612087ku9">
+  <script src="./toaster.js?v=202612087ku9" defer></script>
+  <script type="module" src="./demo-api.js?v=202612087ku9"></script>
+  <script type="module" src="./cabinet.js?v=202612087ku9"></script>
+  <link rel="stylesheet" href="./demo.css?v=202612087ku9">
 </head>
 <body class="cx-body">
   <a class="cx-skip" href="#cxMain">К содержанию</a>
@@ -76,9 +77,10 @@
       <section class="view" data-view="orders" aria-labelledby="cxTitle">
         <div class="cx-toolbar">
           <div class="cx-filters" role="group" aria-label="Фильтр заказов" id="cxOrderFilters"></div>
-          <button class="button ghost compact-button" type="button" id="cxOrdersRefresh">Обновить</button>
+          <div class="cx-toolbar-end"><label class="cx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 3-4.3-4.3"/></svg><input type="search" id="cxOrderSearch" placeholder="Номер, изделие или клиент" aria-label="Поиск заказов" autocomplete="off"></label>
+          <button class="icon-button cx-refresh" type="button" id="cxOrdersRefresh" aria-label="Обновить заказы" title="Обновить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg></button></div>
         </div>
-        <p class="cx-manual-note" id="cxManualNote" hidden>Автоматические уведомления о заявках пока не подключены. Новые заявки отмечены «Нужно связаться» — напишите или позвоните клиенту по указанному контакту, затем смените статус.</p>
+        <p class="cx-manual-note" id="cxManualNote" hidden>Новые заявки отмечены «Нужно связаться» — напишите или позвоните клиенту, затем смените статус.</p>
         <div class="cx-state" id="cxOrdersState" role="status"></div>
         <div class="cx-board" id="cxOrders"></div>
       </section>
@@ -95,18 +97,13 @@
               <li><i class="available"></i>Свободно</li><li><i class="few"></i>Мало мест</li><li><i class="full"></i>Занято</li><li><i class="unavailable"></i>Не принимаем</li>
             </ul>
           </article>
-            <form class="panel cx-form" id="cxRangeForm" novalidate>
-              <div class="panel-head"><div><p class="eyebrow">Отпуск и выходные</p><h3>Закрыть период</h3></div></div>
-              <div class="form-row"><label>С<input name="from" type="date" required></label><label>По<input name="to" type="date" required></label></div>
-              <label>Заметка для себя<input name="note" maxlength="200" placeholder="Например, отпуск"></label>
-              <p class="cx-hint">Клиенты не смогут выбрать эти даты. Уже принятые заказы останутся — кабинет покажет, сколько их.</p>
-              <div class="cx-actions"><button class="button primary compact-button" type="submit">Закрыть даты</button><button class="button ghost compact-button" type="button" id="cxRangeOpen">Вернуть общие правила</button></div>
-            </form>
           </div>
           <div class="cx-stack cx-calendar-side">
             <form class="panel cx-form" id="cxDateForm" novalidate hidden>
               <div class="panel-head"><div><p class="eyebrow">Дата</p><h3 id="cxDateTitle">—</h3></div><button class="icon-button" type="button" id="cxDateClose" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
               <p class="cx-hint" id="cxDateLoad"></p>
+              <div class="cx-day-orders" id="cxDayOrders" hidden></div>
+              <div class="cx-date-rules" id="cxDateRules">
               <fieldset class="cx-choice"><legend>Состояние даты</legend>
                 <label class="check-row"><input type="radio" name="kind" value="default"><span>По общим правилам</span></label>
                 <label class="check-row"><input type="radio" name="kind" value="limit"><span>Свой лимит на эту дату</span></label>
@@ -117,8 +114,10 @@
               <label id="cxDateCapacity">Лимит заказов на дату<input name="capacity" type="number" min="0" max="200" inputmode="numeric"></label>
               <label>Заметка для себя<input name="note" maxlength="200" placeholder="Например, свадебный заказ"></label>
               <button class="button primary" type="submit">Сохранить дату</button>
+              </div>
             </form>
-            <form class="panel cx-form" id="cxCalendarForm" novalidate>
+            <div class="panel cx-rules-card">
+            <form class="cx-form" id="cxCalendarForm" novalidate>
               <div class="panel-head"><div><p class="eyebrow">Правила</p><h3>Рабочие дни и лимит</h3></div></div>
               <fieldset class="cx-days"><legend>Принимаем заказы на</legend><div id="cxWeekdays"></div></fieldset>
               <div class="form-row">
@@ -140,12 +139,20 @@
               <p class="cx-hint" id="cxReservedHint" hidden></p>
               <button class="button primary" type="submit">Сохранить правила</button>
             </form>
+            <form class="cx-form cx-range-form" id="cxRangeForm" novalidate>
+              <div class="panel-head"><div><p class="eyebrow">Отпуск и выходные</p><h3>Закрыть период</h3></div></div>
+              <div class="form-row"><label>С<input name="from" type="date" required></label><label>По<input name="to" type="date" required></label></div>
+              <label>Заметка для себя<input name="note" maxlength="200" placeholder="Например, отпуск"></label>
+              <p class="cx-hint">Клиенты не смогут выбрать эти даты. Уже принятые заказы останутся — кабинет покажет, сколько их.</p>
+              <div class="cx-actions"><button class="button primary compact-button" type="submit">Закрыть даты</button><button class="button ghost compact-button" type="button" id="cxRangeOpen">Вернуть общие правила</button></div>
+            </form>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="view" data-view="catalog" aria-labelledby="cxTitle">
-        <div class="cx-toolbar"><p class="cx-lead">Карточки изделий, которые увидят клиенты. Скрытые изделия остаются в кабинете.</p><div class="cx-toolbar-end"><div class="cx-seg" id="cxCatalogLayout" role="group" aria-label="Вид каталога"><button type="button" data-layout="grid" aria-pressed="true">Плитка</button><button type="button" data-layout="list" aria-pressed="false">Список</button></div><button class="button primary compact-button" type="button" id="cxAddItem">Добавить изделие</button></div></div>
+        <div class="cx-toolbar"><p class="cx-lead">Карточки изделий, которые увидят клиенты. Скрытые изделия остаются в кабинете.</p><div class="cx-toolbar-end"><div class="cx-seg" id="cxCatalogLayout" role="group" aria-label="Вид каталога"><button type="button" data-layout="grid" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Плитка</button><button type="button" data-layout="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Список</button></div><button class="button primary compact-button" type="button" id="cxAddItem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить изделие</button></div></div>
         <div class="cx-state" id="cxCatalogState" role="status"></div>
         <div class="cx-catalog" id="cxCatalog"></div>
       </section>
