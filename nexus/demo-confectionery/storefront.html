@@ -8,10 +8,10 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./fonts/fonts.css">
   <link rel="stylesheet" href="./fonts/rubik.css">
-  <link rel="stylesheet" href="./storefront.css?v=20261113wue7">
-  <script type="module" src="./demo-api.js?v=20261113wue7"></script>
-  <script type="module" src="./storefront.js?v=20261113wue7"></script>
-  <link rel="stylesheet" href="./demo.css?v=20261113wue7">
+  <link rel="stylesheet" href="./storefront.css?v=20261208gq7x">
+  <script type="module" src="./demo-api.js?v=20261208gq7x"></script>
+  <script type="module" src="./storefront.js?v=20261208gq7x"></script>
+  <link rel="stylesheet" href="./demo.css?v=20261208gq7x">
 </head>
 <body>
   <a class="sf-skip" href="#sfCatalog">К каталогу</a>
@@ -21,7 +21,7 @@
   </main>
   <div class="sf-awning" aria-hidden="true"></div>
   <div class="sf-page" id="sfPage" hidden>
-    <p class="sf-banner" id="sfDemoBanner" hidden></p>
+    <p class="sf-banner" id="sfDemoBanner" hidden></p><button class="sf-link" id="sfDemoCabinet" type="button" hidden>Демо-кабинет кондитера</button>
     <p class="sf-banner" id="sfPreviewBanner" hidden>Предпросмотр для владельца: витрина ещё не опубликована, заявки отсюда не отправляются.</p>
     <p class="sf-banner sf-banner-muted" id="sfClosedBanner" hidden>Онлайн-заявки сейчас не принимаются. Свяжитесь с кондитерской по контактам внизу страницы.</p>
     <header class="sf-header" data-edit="brand" data-edit-label="Название и логотип">
@@ -116,7 +116,8 @@
           <label>Количество<input name="quantity" type="number" inputmode="numeric" min="1" value="1" required></label>
           <label id="sfWishesField">Пожелания<textarea name="wishes" rows="3" maxlength="1500" placeholder="Надпись, цвет, повод, аллергии"></textarea></label>
           <label>Ваше имя<input name="customerName" maxlength="80" autocomplete="name" required></label>
-          <div class="sf-row"><label>Как связаться<select name="contactMethod" id="sfContactMethod"></select></label><label>Контакт<input name="contactValue" maxlength="120" autocomplete="tel" required id="sfContactValue"></label></div>
+          <fieldset class="sf-choice sf-via"><legend>Как связаться</legend><div class="sf-choice-options" id="sfContactMethod"></div></fieldset>
+          <label>Контакт<input name="contactValue" maxlength="120" autocomplete="tel" required id="sfContactValue"></label>
           <label class="sf-hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
           <label class="sf-check"><input type="checkbox" name="consent" required><span id="sfConsentText"></span></label>
           <p class="sf-estimate" id="sfEstimate" aria-live="polite"></p>

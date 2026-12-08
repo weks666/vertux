@@ -524,3 +524,111 @@
 .cx-order-payment h4 { margin: 0; }
 .cx-order-payment .cx-inline { align-items: end; gap: .75rem; }
 .cx-order-payment input[type="number"] { max-width: 10rem; }
+
+/* ===== 30.11.2026 · дизайн из лаборатории Pastry: тема «Патиссери», раздел «Обзор»,
+   раскладки заказов и каталога. Кнопки действий и переключатели овальные, поля прямоугольные. ===== */
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/cormorant-garamond-400.woff2') format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/cormorant-garamond-600.woff2') format('woff2')}
+:root[data-cabinet-theme="patisserie"]{color-scheme:light;
+  --bg:#FBF7F1;--surface:#FFFDF9;--surface-2:#F7F1E8;--surface-3:#F4EDE3;
+  --text:#2B1E1A;--muted:#6E5F57;--faint:#8A7A70;
+  --accent:#B8325A;--accent-hover:#A62A4F;--accent-2:#8E2244;--accent-dark:#8E2244;--on-accent:#FFFFFF;--cyan:#B8325A;
+  --line:rgba(43,30,26,.13);--line-strong:rgba(43,30,26,.24);
+  --success:#5E7F3E;--warning:#A8741C;--danger:#B8325A;
+  --cx-strong:#1E1410;--cx-sidebar:#F7F1E8;--cx-input:#FFFDF9;--cx-label:#4A3A33;--cx-hover:rgba(43,30,26,.05);
+  --cx-warm:#B8325A;--cx-warm-text:#8E2244;--cx-warm-soft:rgba(184,50,90,.09);--cx-badge-text:#FFFFFF;
+  --cx-danger-text:#8E2244;--cx-success-text:#4C6A30;--cx-warning-text:#7E5512;
+  --cx-shadow:none;--cx-photo:linear-gradient(140deg,#F4EDE3,#FFFDF9);
+  --cx-code:#4A3A33;--cx-backdrop:rgba(43,30,26,.36);--cx-mobile:rgba(251,247,241,.95);--cx-toast:#2B1E1A;--cx-toast-text:#FBF7F1}
+:root[data-cabinet-theme="patisserie"] :is(.cx-body h1,.cx-body h2,.cx-body h3,#cxTitle,.cx-ov-hello h2){font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:-.01em}
+:root[data-cabinet-theme="patisserie"] #cxTitle{font-size:34px}
+:root[data-cabinet-theme="patisserie"] :is(.cx-order,.cx-item,.panel,.cx-ov-need,.cx-ov-store,.cx-kanban-col,.cx-day-group){border-radius:8px;box-shadow:none}
+.cx-theme-preview.cabinet-patisserie{--p-bg:#FBF7F1;--p-side:#F4EDE3;--p-card:#FFFDF9;--p-accent:#B8325A}
+
+/* овальные кнопки действий во всех темах */
+.cx-body .button,.cx-body .compact-button{border-radius:999px}
+
+/* сегмент-переключатель: раскладки и вид каталога */
+.cx-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.cx-seg button{min-height:32px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:650;white-space:nowrap}
+.cx-seg button:hover{color:var(--text)}
+.cx-seg button[aria-pressed="true"],.cx-seg button[aria-checked="true"]{background:var(--accent);color:var(--on-accent)}
+.cx-toolbar-end{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cx-layouts{display:grid;gap:12px}
+.cx-layout-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.cx-layout-name{font-weight:700;color:var(--cx-strong)}
+
+/* «Обзор» */
+.cx-overview{display:grid;gap:18px}
+.cx-ov-hello h2{margin:0 0 4px;font-size:24px;color:var(--cx-strong)}
+.cx-ov-hello p,.cx-ov-hello-line{margin:0;color:var(--muted);font-size:14.5px}
+.cx-ov-hello-line::first-letter{text-transform:uppercase}
+.cx-ov-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.cx-ov-col{display:grid;gap:10px;align-content:start}
+.cx-ov-h{margin:6px 0 2px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--cx-strong)}
+.cx-ov-h .cx-badge{position:static}
+.cx-ov-empty{margin:0;padding:14px 16px;border:1px dashed var(--line-strong);border-radius:14px;color:var(--muted);font-size:13.5px}
+.cx-ov-need{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:14px;background:var(--surface);box-shadow:var(--cx-shadow)}
+.cx-ov-need-open{display:grid;gap:2px;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left}
+.cx-ov-need-open b{color:var(--cx-strong)}.cx-ov-need-open small{color:var(--muted)}
+.cx-ov-day{color:var(--cx-warm-text)!important;font-weight:700;font-size:12px}
+.cx-ov-need-actions{display:flex;gap:6px}
+.cx-ov-next{display:grid;gap:6px}
+.cx-ov-next button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;text-align:left}
+.cx-ov-next b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cx-strong)}
+.cx-ov-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cx-ov-day-cell{display:grid;gap:6px;align-content:start;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:12px}
+.cx-ov-day-head{display:flex;align-items:baseline;gap:5px;color:var(--muted)}
+.cx-ov-day-head b{font-size:17px;color:var(--cx-strong)}
+.cx-ov-bar{height:5px;border-radius:5px;background:var(--surface-3);overflow:hidden}
+.cx-ov-bar i{display:block;height:100%;border-radius:inherit;background:var(--success);transform:scaleX(var(--load,0));transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cx-ov-day-cell.few .cx-ov-bar i{background:var(--warning)}.cx-ov-day-cell.full .cx-ov-bar i{background:var(--danger)}
+.cx-ov-day-cell small{color:var(--muted)}
+.cx-ov-day-cell.off{background:transparent;border-style:dashed;opacity:.7}
+.cx-ov-day-order{padding:4px 6px;border:0;border-radius:8px;background:var(--cx-warm-soft);color:var(--cx-warm-text);font-size:11.5px;font-weight:650;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-ov-sheet{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.cx-ov-store,.cx-ov-wait{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cx-ov-store>div{flex:1;display:grid;gap:2px;min-width:0}.cx-ov-store small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.cx-ov-store-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--cx-warm-soft);color:var(--cx-warm-text)}
+.cx-ov-store-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.cx-ov-wait span{flex:1;color:var(--muted)}.cx-ov-wait b{color:var(--cx-strong)}
+.cx-ov-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cx-ov-kpi{display:grid;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cx-ov-kpi small{color:var(--muted);font-size:12px}.cx-ov-kpi b{font-size:28px;line-height:1;color:var(--cx-strong);font-variant-numeric:tabular-nums}
+.cx-ov-kpi.is-hot{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--cx-warm-soft)}
+.cx-ov-kpi.is-hot b{color:var(--cx-warm-text)}
+
+/* Заказы: доска по статусам и по дням */
+.cx-order-card{display:grid;gap:3px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;text-align:left;box-shadow:var(--cx-shadow)}
+.cx-order-card b{color:var(--cx-strong)}.cx-order-card small{color:var(--muted)}
+.cx-order-card.is-new{border-left:3px solid var(--accent)}
+.cx-order-card-date{color:var(--cx-warm-text)!important;font-weight:700}
+.cx-order-card:hover{border-color:var(--line-strong)}
+.cx-kanban{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.cx-kanban-col{display:grid;gap:8px;align-content:start;padding:10px;border-radius:14px;background:var(--surface-2)}
+.cx-kanban-col h3{margin:0 0 2px;display:flex;justify-content:space-between;font-size:13px;color:var(--cx-strong)}
+.cx-kanban-col h3 span{min-width:22px;padding:0 7px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:12px;text-align:center}
+.cx-kanban-empty{margin:0;padding:10px;color:var(--faint);font-size:12.5px;text-align:center}
+.cx-day-group{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cx-day-group.is-today{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.cx-day-group header{display:flex;align-items:flex-start;gap:8px}
+.cx-day-group header b{font-size:30px;line-height:1;color:var(--cx-strong)}
+.cx-day-group header span{display:grid;color:var(--cx-strong);font-weight:650}.cx-day-group header small{color:var(--muted);font-weight:500}
+.cx-day-group-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+
+/* Каталог списком: без точек до цены */
+.cx-catalog.is-list{grid-template-columns:1fr;gap:8px}
+.cx-catalog.is-list .cx-item{grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:none;align-items:center;gap:14px;padding:8px 12px 8px 8px}
+.cx-catalog.is-list .cx-item-photo{width:72px;height:72px;aspect-ratio:auto;border-radius:10px;overflow:hidden}
+.cx-catalog.is-list .cx-item-body{padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px}
+.cx-catalog.is-list .cx-item-body h3{margin:0}.cx-catalog.is-list .cx-item-body p{grid-column:1;margin:0}
+.cx-catalog.is-list .cx-item-body strong{grid-column:2;grid-row:1/3;white-space:nowrap}
+.cx-catalog.is-list .cx-item>.button{margin:0}
+
+@media (max-width:900px){.cx-ov-grid{grid-template-columns:1fr}.cx-ov-kpis{grid-template-columns:1fr 1fr}.cx-ov-week{grid-template-columns:repeat(4,minmax(0,1fr))}.cx-day-group{grid-template-columns:1fr}}
+@media (max-width:560px){.cx-ov-week{grid-template-columns:repeat(3,minmax(0,1fr))}.cx-catalog.is-list .cx-item-body{grid-template-columns:1fr}.cx-catalog.is-list .cx-item-body strong{grid-column:1;grid-row:auto}}
+@media (prefers-reduced-motion:reduce){.cx-ov-bar i{transition:none}}
+.cx-order-card .cx-status{justify-self:start}
+#cxOrders[data-layout="days"] .cx-order-card-date{display:none}
+:root[data-cabinet-theme="patisserie"] .cx-item-body h3{font-size:20px}
+:root[data-cabinet-theme="patisserie"] .cx-kanban-col h3,:root[data-cabinet-theme="patisserie"] .cx-ov-h{font-size:18px}

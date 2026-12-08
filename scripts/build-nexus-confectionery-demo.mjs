@@ -62,7 +62,13 @@ cabinetJs = replaceRequired(cabinetJs, "import { createAccountServiceAdapter } f
 cabinetJs = replaceRequired(cabinetJs, "const productId = location.pathname.split('/')[2] || '';", "const productId = '00000000-0000-4000-8000-00000000c0de';", 'cabinet product');
 cabinetJs = replaceRequired(cabinetJs, 'const mediaUrl = id => `${state.context.publicPath}/media/${id}`;', 'const mediaUrl = id => `./media/${id}.svg`;', 'cabinet media');
 await writeFile(join(output, 'cabinet.js'), cabinetJs);
-await copyFile(join(app, 'public/confectionery/cabinet.css'), join(output, 'cabinet.css')); await source('public/confectionery/cabinet.css');
+// The «Патиссери» cabinet theme (30.11.2026) brings Cormorant Garamond from /fonts; in the demo the files sit next to it.
+let cabinetCss = (await source('public/confectionery/cabinet.css')).toString('utf8');
+const cormorant = [...new Set([...cabinetCss.matchAll(/url\('\/fonts\/([a-z0-9-]+\.woff2)'\)/gu)].map(match => match[1]))];
+cabinetCss = cabinetCss.replace(/url\('\/fonts\//gu, "url('./fonts/");
+await writeFile(join(output, 'cabinet.css'), cabinetCss);
+for (const font of cormorant) { await copyFile(join(app, 'public/fonts', font), join(output, 'fonts', font)); await source(`public/fonts/${font}`); }
+if (cormorant.length) { await copyFile(join(app, 'public/fonts/CormorantGaramond-OFL.txt'), join(output, 'fonts/CormorantGaramond-OFL.txt')); await source('public/fonts/CormorantGaramond-OFL.txt'); }
 await copyFile(join(app, 'public/styles.css'), join(output, 'styles.css')); await source('public/styles.css');
 await copyFile(join(app, 'public/icon.svg'), join(output, 'icon.svg')); await source('public/icon.svg');
 const fonts = (await source('public/fonts/fonts.css')).toString('utf8');

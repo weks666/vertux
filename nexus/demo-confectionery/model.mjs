@@ -18,24 +18,27 @@ export const TIME_ZONES = Object.freeze(['Europe/Kaliningrad','Europe/Moscow','E
 export const DEFAULT_ACCENT = '#E8792B';
 // Public storefront look; the owner picks it in the cabinet settings.
 export const STOREFRONT_THEMES = Object.freeze({
-  cream:{label:'Крем', note:'Тёплый светлый фон'}, white:{label:'Белая', note:'Чистый белый фон'},
+  cream:{label:'Сливки', note:'Тёплый светлый фон'}, white:{label:'Белая', note:'Чистый белый фон'},
   blush:{label:'Пудра', note:'Нежный розовый фон'}, chocolate:{label:'Шоколад', note:'Тёмная витрина'},
 });
 // Personal cabinet look and menu, stored per user so they follow the account.
 export const CABINET_THEMES = Object.freeze({
-  confectionery:{label:'Кондитерская', note:'Светлая, крем и оранжевый'}, chocolate:{label:'Шоколад', note:'Тёмная тёплая'},
-  nexus:{label:'Nexus', note:'Тёмная фиолетовая'},
+  confectionery:{label:'Сливки', note:'Светлая, крем и оранжевый'}, patisserie:{label:'Патиссери', note:'Бумага, тонкие линии, малиновый'},
+  chocolate:{label:'Шоколад', note:'Тёмная тёплая'}, nexus:{label:'Nexus', note:'Тёмная фиолетовая'},
 });
+// How the sections are laid out; chosen apart from the theme (30.11.2026). The first value is the default.
+export const CABINET_LAYOUTS = Object.freeze({overview:Object.freeze(['cards','week','numbers']), orders:Object.freeze(['list','board','days']), catalog:Object.freeze(['grid','list'])});
 // Appearance as in Invest: card lighting and a custom background on top of the theme.
 export const CARD_LIGHTS = Object.freeze({diffuse:'Рассеянный свет', full:'Вся карточка', corner:'Только угол', off:'Без подсветки'});
 // A cabinet background is kept in the user's settings as a small JPEG data URL,
 // so one settings request stays under the 64 KB request limit in production.
 export const WALLPAPER_LIMIT = 56_000;
-export const CABINET_SECTIONS = Object.freeze(['orders','calendar','waitlist','catalog','storefront','customers']);
+// «Обзор» (30.11.2026) comes first for new cabinets; saved menus get it at the end and keep their order.
+export const CABINET_SECTIONS = Object.freeze(['overview','orders','calendar','waitlist','catalog','storefront','customers']);
 export const CABINET_ACTIONS = Object.freeze([...CABINET_SECTIONS,'subscription','support','settings','profile']);
 // Browsers keep Ctrl+1…9 for their tabs, so the defaults use Alt. «Покупатели»
 // has no default: an owner may already use Alt+6 for something else.
-export const DEFAULT_SHORTCUTS = Object.freeze({orders:'Alt+1', calendar:'Alt+2', waitlist:'Alt+3', catalog:'Alt+4', storefront:'Alt+5', customers:'',
+export const DEFAULT_SHORTCUTS = Object.freeze({overview:'', orders:'Alt+1', calendar:'Alt+2', waitlist:'Alt+3', catalog:'Alt+4', storefront:'Alt+5', customers:'',
   subscription:'', support:'', settings:'Alt+0', profile:''});
 export const LOYALTY_BASES = Object.freeze({orders:'заказов', amount:'₽'});
 export const LOYALTY_SCOPES = Object.freeze({next:'на следующий заказ', always:'на все заказы'});
@@ -180,7 +183,15 @@ export function normalizeStorefront(body) {
 
 export function defaultCabinetPreferences() {
   return {theme:'confectionery', accent:null, background:null, cardLight:defaultCardLight(), wallpaper:null,
-    order:[...CABINET_SECTIONS], hidden:[], pinned:[], compact:false, shortcuts:{...DEFAULT_SHORTCUTS}};
+    order:[...CABINET_SECTIONS], hidden:[], pinned:[], compact:false, shortcuts:{...DEFAULT_SHORTCUTS}, layout:defaultCabinetLayout()};
+}
+export function defaultCabinetLayout() {
+  return Object.fromEntries(Object.entries(CABINET_LAYOUTS).map(([section, values]) => [section, values[0]]));
+}
+// An unknown or missing layout falls back to the default: older settings have none.
+function normalizeCabinetLayout(value) {
+  const source = value && typeof value === 'object' ? value : {};
+  return Object.fromEntries(Object.entries(CABINET_LAYOUTS).map(([section, values]) => [section, values.includes(source[section]) ? source[section] : values[0]]));
 }
 
 export function normalizeCabinetPreferences(body) {
@@ -191,7 +202,8 @@ export function normalizeCabinetPreferences(body) {
   const accent = body.accent === null || body.accent === undefined || body.accent === '' ? null : text(body.accent, 7, {name:'Акцент'}).toUpperCase();
   if (accent && !/^#[0-9A-F]{6}$/u.test(accent)) throw invalid('Акцент: формат #RRGGBB.');
   const sections = list => Array.isArray(list) ? [...new Set(list.filter(id => CABINET_SECTIONS.includes(id)))] : [];
-  const order = [...new Set([...sections(body.order), ...CABINET_SECTIONS])];
+  // A menu saved before «Обзор» existed gets it on top; the rest keeps the owner's order.
+  const saved = sections(body.order), order = [...new Set([...(saved.includes('overview') ? [] : ['overview']), ...saved, ...CABINET_SECTIONS])];
   const hidden = sections(body.hidden), pinned = sections(body.pinned);
   // «Покупатели» appears only with customer accounts, so one of the core sections must stay.
   if (CABINET_SECTIONS.filter(id => id !== 'customers').every(id => hidden.includes(id))) throw invalid('Оставьте в меню хотя бы один раздел.');
@@ -204,7 +216,7 @@ export function normalizeCabinetPreferences(body) {
     used.set(value, action); shortcuts[action] = value;
   }
   return {theme, accent, background:hexColor(body.background, 'Фон'), cardLight:normalizeCardLight(body.cardLight), wallpaper:normalizeWallpaper(body.wallpaper),
-    order, hidden, pinned, compact:body.compact === true, shortcuts};
+    order, hidden, pinned, compact:body.compact === true, shortcuts, layout:normalizeCabinetLayout(body.layout)};
 }
 
 export function hasContact(storefront) {

@@ -3,7 +3,9 @@
 // shop kept in sessionStorage of this browser tab. Nothing leaves the browser.
 import * as model from './model.mjs';
 
-const KEY = 'nexus-confectionery-demo-v2';
+// The films on the product page (?film=…) keep their own fictional shop, so they never touch the visitor's demo.
+const FILM = new URLSearchParams(location.search).has('film');
+const KEY = FILM ? 'nexus-confectionery-film-v2' : 'nexus-confectionery-demo-v2';
 const PRODUCT_ID = '00000000-0000-4000-8000-00000000c0de';
 const SLUG = 'vanilnoe-oblako';
 const MEDIA = { logo:'0a11ce0000000000000000000000000a', cover1:'c0ffee0000000000000000000000000b', cover2:'c0ffee0000000000000000000000000c', cover3:'c0ffee0000000000000000000000000d',
@@ -52,6 +54,8 @@ function seed() {
   ];
   return {
     version: 2,
+    // The visitor's demo opens with the cart, so «+» on the cards works; the films show a single request without it.
+    ordering: { cart: !FILM, accounts: false, revision: 1 },
     prefs: model.defaultCabinetPreferences(),
     storefront: { name: 'Ванильное облако', tagline: 'Торты и десерты на заказ', description: 'Домашняя кондитерская: натуральные сливки, сезонные ягоды и бельгийский шоколад. Это пример витрины с вымышленными данными.',
       format: 'custom', theme: 'cream', accentColor: '#E8792B', logoMediaId: MEDIA.logo, coverMediaIds: [MEDIA.cover1, MEDIA.cover2, MEDIA.cover3],
@@ -305,7 +309,7 @@ window.fetch = async (input, init = {}) => {
   try { body = init.body ? JSON.parse(init.body) : {}; } catch { return respond(400, { ok: false, error: { code: 'DEMO_JSON', message: 'Некорректный запрос.' } }); }
   try {
     let data;
-    if (url.pathname === '/api/me') data = { id: 'demo-owner', name: 'Мария', email: 'owner@example.com', csrfToken: 'demo' };
+    if (url.pathname === '/api/me') data = { id: FILM ? 'demo-film' : 'demo-owner', name: 'Мария', email: 'owner@example.com', csrfToken: 'demo' };
     // The demo account has no other workspaces, so «Продукты» stays hidden.
     else if (url.pathname === '/api/products') data = [];
     else if (url.pathname.startsWith(`/api/shop/${SLUG}`)) data = shopRoute(url.pathname.slice(`/api/shop/${SLUG}`.length), method, body, url.searchParams);

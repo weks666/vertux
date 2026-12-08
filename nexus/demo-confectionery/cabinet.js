@@ -6,20 +6,32 @@ const createAccountServiceAdapter = () => ({}); // Service Center is not part of
 const productId = '00000000-0000-4000-8000-00000000c0de';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const SECTIONS = ['orders','calendar','waitlist','catalog','storefront','customers'];
+const SECTIONS = ['overview','orders','calendar','waitlist','catalog','storefront','customers'];
 const SYSTEM_ACTIONS = ['subscription','support','settings','profile'];
-const VIEWS = { orders:'Заказы', calendar:'Календарь', waitlist:'Лист ожидания', catalog:'Каталог', storefront:'Витрина', customers:'Покупатели',
+const VIEWS = { overview:'Обзор', orders:'Заказы', calendar:'Календарь', waitlist:'Лист ожидания', catalog:'Каталог', storefront:'Витрина', customers:'Покупатели',
   subscription:'Подписка', support:'Поддержка', settings:'Настройки', profile:'Профиль' };
 // Subscription and support share the Service Center view.
 const VIEW_SECTION = { subscription:'service', support:'service' };
 const ROLE_LABELS = { owner:'Владелец', admin:'Администратор', manager:'Менеджер', viewer:'Наблюдатель', vertux_setup:'Настройка Vertux' };
 // Views that show orders, customers or billing; Vertux setup mode never opens them.
-const PRIVATE_VIEWS = new Set(['orders','waitlist','subscription','support','customers']);
+const PRIVATE_VIEWS = new Set(['overview','orders','waitlist','subscription','support','customers']);
 const LIGHT_DEFAULT = Object.freeze({ style:'off', color:null, intensity:30 });
 const HEX = /^#[0-9A-F]{6}$/iu;
 const DEFAULT_PREFS = { theme:'confectionery', accent:null, background:null, cardLight:{ ...LIGHT_DEFAULT }, wallpaper:null, order:[...SECTIONS], hidden:[], pinned:[], compact:false,
-  shortcuts:{ orders:'Alt+1', calendar:'Alt+2', waitlist:'Alt+3', catalog:'Alt+4', storefront:'Alt+5', customers:'', subscription:'', support:'', settings:'Alt+0', profile:'' } };
-const THEME_SURFACE = { confectionery:'#FFF8F1', chocolate:'#1E1510', nexus:'#131318' };
+  layout:{ overview:'cards', orders:'list', catalog:'grid' },
+  shortcuts:{ overview:'', orders:'Alt+1', calendar:'Alt+2', waitlist:'Alt+3', catalog:'Alt+4', storefront:'Alt+5', customers:'', subscription:'', support:'', settings:'Alt+0', profile:'' } };
+const THEME_SURFACE = { confectionery:'#FFF8F1', patisserie:'#FBF6EE', chocolate:'#1E1510', nexus:'#131318' };
+// Section layouts, chosen apart from the theme (30.11.2026); the server keeps the same lists.
+const LAYOUTS = { overview:[['cards','Карточки'],['week','Неделя на листе'],['numbers','Цифры дня']], orders:[['list','Список'],['board','Доска по статусам'],['days','По дням']], catalog:[['grid','Плитка'],['list','Список']] };
+const LAYOUT_TITLES = { overview:'Обзор', orders:'Заказы', catalog:'Каталог' };
+// Settings saved before «Обзор» and the layouts get their defaults here as well as on the server.
+function withDefaults(prefs) {
+  const value = { ...structuredClone(DEFAULT_PREFS), ...prefs };
+  value.shortcuts = { ...DEFAULT_PREFS.shortcuts, ...prefs?.shortcuts };
+  value.layout = Object.fromEntries(Object.entries(LAYOUTS).map(([key, list]) => [key, list.some(([id]) => id === prefs?.layout?.[key]) ? prefs.layout[key] : list[0][0]]));
+  if (Array.isArray(value.order) && !value.order.includes('overview')) value.order = ['overview', ...value.order];
+  return value;
+}
 const SHOP_SURFACE = { cream:'#FFF8F1', white:'#FFFFFF', blush:'#FFF4F3', chocolate:'#21150F' };
 const DOMAIN_STATES = { none:['Не подключён',''], pending:['Ждёт проверки DNS','trial'], verified:['Подключён','active'] };
 const WEEKDAYS = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -207,7 +219,7 @@ function updatePrefs(change, { immediate = false } = {}) {
 async function savePrefs() {
   const status = $('#cxSettingsStatus'), before = savedPrefs; savedPrefs = null;
   status.textContent = 'Сохраняем…';
-  try { state.prefs = await api('preferences', { method:'PUT', body:state.prefs }); status.textContent = 'Сохранено в вашем аккаунте'; }
+  try { state.prefs = withDefaults(await api('preferences', { method:'PUT', body:state.prefs })); status.textContent = 'Сохранено в вашем аккаунте'; }
   catch (error) {
     status.textContent = '';
     toast(error.message, true);
@@ -267,7 +279,7 @@ function showView(view, { focus = true } = {}) {
   if (location.hash !== `#${view}`) history.replaceState(null, '', `#${view}`);
   renderOnboarding();
   if (focus) $('#cxTitle').focus({ preventScroll:true });
-  const loaders = { orders:loadOrders, calendar:loadCalendar, catalog:loadCatalog, storefront:renderStorefront, waitlist:loadWaitlist, customers:loadCustomers,
+  const loaders = { overview:loadOverview, orders:loadOrders, calendar:loadCalendar, catalog:loadCatalog, storefront:renderStorefront, waitlist:loadWaitlist, customers:loadCustomers,
     subscription:renderService, support:renderService, settings:renderSettings, profile:renderProfile };
   void loaders[view]();
 }
@@ -278,7 +290,7 @@ function closeMore() {
 
 function renderOnboarding() {
   const onboarding = state.context?.onboarding, panel = $('#cxOnboarding');
-  const show = onboarding && (!onboarding.readyToPublish || !onboarding.published) && ['orders','catalog','calendar','storefront'].includes(state.view);
+  const show = onboarding && (!onboarding.readyToPublish || !onboarding.published) && ['overview','orders','catalog','calendar','storefront'].includes(state.view);
   panel.hidden = !show;
   if (!show) return;
   const target = { storefront:'storefront', calendar:'calendar', catalog:'catalog' };
@@ -325,8 +337,92 @@ async function loadOtherProducts() {
   renderMenu();
 }
 
+// ---------- overview (30.11.2026): what needs attention — new requests, the next pickups,
+// the week's load and the storefront. Built from the same API as the sections. ----------
+const dayShift = (date, days) => { const value = new Date(`${date}T00:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); };
+const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : [2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? few : many;
+const ACTIVE = order => !['completed','cancelled'].includes(order.status);
+const BOARD_TITLES = { new:'Новые', contacted:'Связались', confirmed:'Подтверждены', in_progress:'В работе', ready:'Готовы' };
+const orderWhat = order => order.lines?.length > 1 ? order.lines.map(line => `${line.itemTitle} × ${line.quantity}`).join(', ')
+  : [order.size, order.filling, order.decoration, `${order.quantity} шт.`].filter(Boolean).join(' · ');
+async function loadOverview() {
+  const host = $('#cxOverviewState');
+  if (!state.overview) setState(host, 'Собираем обзор…', 'loading');
+  try {
+    const data = await api('orders');
+    const today = data.today, months = [...new Set([today.slice(0, 7), dayShift(today, 6).slice(0, 7)])];
+    const [calendars, waitlist] = await Promise.all([Promise.all(months.map(month => api(`calendar?month=${month}`).catch(() => null))),
+      api('waitlist').then(result => result.entries, () => [])]);
+    const dates = calendars.filter(Boolean).flatMap(entry => entry.dates.map(day => ({ ...day, capacity:Number.isInteger(day.capacity) ? day.capacity : entry.calendar.dailyCapacity })));
+    state.context.onboarding.summary = { ...state.context.onboarding.summary, ...data.summary };
+    state.overview = { today, orders:data.orders, waitlist, week:Array.from({ length:7 }, (_, index) => dates.find(day => day.date === dayShift(today, index)) || { date:dayShift(today, index), status:'unavailable', usedUnits:null, capacity:0 }) };
+    renderShell(); setState(host, ''); renderOverview();
+  } catch (error) { setState(host, error.message, 'error'); }
+}
+async function markContacted(order, button) {
+  busy(button, true);
+  try { await api(`orders/${order.id}/status`, { method:'POST', body:{ status:'contacted', expectedStatus:order.status } }); toast(`Заказ №${order.number}: связались`); await loadOverview(); }
+  catch (error) { toast(error.message, true); busy(button, false); }
+}
+function renderOverview() {
+  const { today, orders, waitlist, week } = state.overview, layout = state.prefs.layout.overview;
+  const need = orders.filter(order => order.status === 'new').sort((a, b) => a.date.localeCompare(b.date));
+  const active = orders.filter(ACTIVE), next = active.filter(order => order.status !== 'new').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const waiting = waitlist.filter(entry => entry.status === 'waiting');
+  const day = date => dateText(date, { day:'numeric', month:'short', weekday:'short' });
+  const needCard = order => {
+    const href = contactLink(order.contactMethod, order.contactValue);
+    return h('article', { class:'cx-ov-need' },
+      h('button', { type:'button', class:'cx-ov-need-open', onclick:() => openOrder(order.id), 'aria-label':`Заказ №${order.number}, ${order.itemTitle}` },
+        h('small', { class:'cx-ov-day' }, day(order.date)), h('b', {}, `№${order.number} · ${order.itemTitle}`), h('small', {}, `${orderWhat(order)} · ${order.customerName}`)),
+      h('div', { class:'cx-ov-need-actions' },
+        href ? h('a', { class:'button primary compact-button', href, ...(href.startsWith('https:') ? { target:'_blank', rel:'noopener' } : {}) }, order.contactMethod === 'phone' ? 'Позвонить' : 'Написать') : null,
+        can('manageOrders') ? h('button', { type:'button', class:'button ghost compact-button', onclick:event => markContacted(order, event.currentTarget) }, 'Связались') : null));
+  };
+  const needBlock = h('section', { class:'cx-ov-col' }, h('h2', { class:'cx-ov-h' }, 'Нужно связаться', need.length ? h('span', { class:'cx-badge' }, String(need.length)) : null),
+    ...(need.length ? need.map(needCard) : [h('p', { class:'cx-ov-empty' }, 'Новых заявок нет — все клиенты получили ответ.')]));
+  const nextBlock = next.length ? [h('h2', { class:'cx-ov-h' }, 'Скоро выдача'), h('div', { class:'cx-ov-next' }, ...next.map(order =>
+    h('button', { type:'button', onclick:() => openOrder(order.id) }, h('small', { class:'cx-ov-day' }, day(order.date)), h('b', {}, `№${order.number} ${order.itemTitle}`), orderStatusPill(order.status))))] : [];
+  const weekStrip = h('div', { class:`cx-ov-week${layout === 'week' ? ' is-sheet' : ''}` }, ...week.map(entry => {
+    const off = entry.status === 'unavailable' && !entry.usedUnits, used = entry.usedUnits || 0, cap = entry.capacity || 0;
+    const dayOrders = orders.filter(order => order.date === entry.date && ACTIVE(order));
+    const bar = h('span', { class:'cx-ov-bar' }, h('i'));
+    bar.firstChild.style.setProperty('--load', String(off || !cap ? 0 : Math.min(used / cap, 1)));
+    return h('div', { class:`cx-ov-day-cell ${off ? 'off' : entry.status}` },
+      h('span', { class:'cx-ov-day-head' }, h('b', {}, String(Number(entry.date.slice(8)))), dateText(entry.date, { weekday:'short' })), bar,
+      h('small', {}, off ? 'не принимаем' : cap ? `${used} из ${cap}` : '—'),
+      ...(layout === 'week' ? dayOrders.map(order => h('button', { type:'button', class:'cx-ov-day-order', onclick:() => openOrder(order.id) }, `№${order.number} ${order.itemTitle}`)) : []));
+  }));
+  const storefront = state.context.storefront;
+  const storeCard = h('div', { class:'cx-ov-store' }, h('span', { class:'cx-ov-store-ic', 'aria-hidden':'true' }, icon('M3 9 5 4h14l2 5M3 9h18v11H3zM3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0')),
+    h('div', {}, h('b', {}, storefront.published ? (storefront.acceptingOrders ? 'Витрина принимает заявки' : 'Заявки онлайн выключены') : 'Витрина не опубликована'),
+      h('small', {}, `${location.host}${state.context.publicPath}`)),
+    storefront.published ? h('button', { type:'button', class:'button ghost compact-button', onclick:() => copyPublicUrl() }, 'Скопировать ссылку')
+      : h('button', { type:'button', class:'button primary compact-button', onclick:() => showView('storefront') }, 'К витрине'));
+  const waitNote = waiting.length ? h('div', { class:'cx-ov-wait' }, h('span', {}, h('b', {}, `${waiting.length} ${plural(waiting.length, 'человек', 'человека', 'человек')}`), ' в листе ожидания'),
+    h('button', { type:'button', class:'button ghost compact-button', onclick:() => showView('waitlist') }, 'Лист ожидания')) : null;
+  const firstPickup = next[0] ? `ближайшая выдача ${dateText(next[0].date, { day:'numeric', month:'long' })}: №${next[0].number} ${next[0].itemTitle}` : 'ближайших выдач нет';
+  const summary = `${need.length ? `${need.length} ${plural(need.length, 'новая заявка ждёт', 'новые заявки ждут', 'новых заявок ждут')} ответа` : 'Новых заявок нет'} · ${active.length} ${plural(active.length, 'заказ', 'заказа', 'заказов')} в работе · ${firstPickup}`;
+  const host = $('#cxOverview');
+  host.dataset.layout = layout;
+  if (layout === 'numbers') {
+    const kpis = [['Нужно связаться', need.length, need.length > 0], ['Заказов в работе', active.length, false], ['Ждут в листе', waiting.length, false],
+      ['Ближайшая выдача', next[0] ? dateText(next[0].date, { day:'numeric', month:'short' }) : '—', false]];
+    host.replaceChildren(h('div', { class:'cx-ov-kpis' }, ...kpis.map(([label, value, hot]) => h('div', { class:`cx-ov-kpi${hot ? ' is-hot' : ''}` }, h('small', {}, label), h('b', {}, String(value))))),
+      h('div', { class:'cx-ov-grid' }, needBlock, h('section', { class:'cx-ov-col' }, h('h2', { class:'cx-ov-h' }, 'Ближайшие 7 дней'), weekStrip, storeCard, waitNote)));
+  } else if (layout === 'week') {
+    host.replaceChildren(h('p', { class:'cx-ov-hello-line' }, `${dateText(today, { weekday:'long', day:'numeric', month:'long' })}. ${summary}.`),
+      h('section', { class:'cx-ov-sheet' }, h('h2', { class:'cx-ov-h' }, 'Неделя на одном листе'), weekStrip),
+      h('div', { class:'cx-ov-grid' }, needBlock, h('section', { class:'cx-ov-col' }, h('h2', { class:'cx-ov-h' }, 'Витрина'), storeCard, waitNote)));
+  } else {
+    host.replaceChildren(h('div', { class:'cx-ov-hello' }, h('h2', {}, `Добрый день, ${(state.me.name || '').split(' ')[0] || 'коллега'}`), h('p', {}, summary)),
+      h('div', { class:'cx-ov-grid' }, h('div', { class:'cx-ov-col' }, needBlock, ...nextBlock),
+        h('section', { class:'cx-ov-col' }, h('h2', { class:'cx-ov-h' }, 'Ближайшие 7 дней'), weekStrip, storeCard, waitNote)));
+  }
+}
+
 // ---------- orders ----------
-const FILTERS = [['', 'Текущие'], ['new', 'Новые'], ['confirmed', 'Подтверждённые'], ['in_progress', 'В работе'], ['ready', 'Готовы'], ['completed', 'Выданы'], ['cancelled', 'Отменённые']];
+const FILTERS =[['', 'Текущие'], ['new', 'Новые'], ['confirmed', 'Подтверждённые'], ['in_progress', 'В работе'], ['ready', 'Готовы'], ['completed', 'Выданы'], ['cancelled', 'Отменённые']];
 function renderFilters() {
   $('#cxOrderFilters').replaceChildren(...FILTERS.map(([value, label]) => h('button', { type:'button', class:state.filter === value ? 'active' : '', 'aria-pressed':String(state.filter === value),
     onclick:() => { state.filter = value; renderFilters(); void loadOrders(); } }, label)));
@@ -360,6 +456,32 @@ function renderOrders(today) {
       h('p', {}, ready ? 'Поделитесь ссылкой на витрину с клиентами — новые заявки появятся здесь.' : 'Сначала опубликуйте витрину: клиенты смогут выбрать изделие и дату.'),
       ready ? h('button', { class:'button ghost compact-button', type:'button', onclick:() => copyPublicUrl() }, 'Скопировать ссылку на витрину')
         : h('button', { class:'button primary compact-button', type:'button', onclick:() => showView('storefront') }, 'Перейти к витрине')));
+    return;
+  }
+  // The same orders as a board by status or grouped by day (30.11.2026); the list stays the default.
+  const layout = state.prefs.layout.orders;
+  list.dataset.layout = layout;
+  const compact = order => h('button', { type:'button', class:`cx-order-card${order.status === 'new' ? ' is-new' : ''}`, onclick:() => openOrder(order.id), 'aria-label':`Заказ №${order.number}, ${order.itemTitle}` },
+    h('small', { class:'cx-order-card-date' }, dateText(order.date, { day:'numeric', month:'short', weekday:'short' })), h('b', {}, order.itemTitle),
+    h('small', {}, `№${order.number} · ${orderWhat(order)}`), h('small', {}, order.customerName, order.pickupWindow ? ` · ${order.pickupWindow}` : ''),
+    layout === 'days' ? orderStatusPill(order.status) : order.status === 'new' ? h('small', { class:'cx-need-contact' }, 'Нужно связаться') : null);
+  if (layout === 'board') {
+    const columns = STATUS_FLOW.slice(0, 5).map(status => ({ status, items:orders.filter(order => order.status === status).sort((a, b) => a.date.localeCompare(b.date)) }));
+    const rest = orders.filter(order => !STATUS_FLOW.slice(0, 5).includes(order.status));
+    list.replaceChildren(h('div', { class:'cx-kanban' }, ...columns.map(column => h('section', { class:'cx-kanban-col' },
+      h('h3', {}, BOARD_TITLES[column.status], h('span', {}, String(column.items.length))),
+      ...(column.items.length ? column.items.map(compact) : [h('p', { class:'cx-kanban-empty' }, 'Пусто')])))),
+      ...(rest.length ? [h('p', { class:'cx-hint' }, `Выданные и отменённые (${rest.length}) — в фильтрах «Выданы» и «Отменённые» в виде списка.`)] : []));
+    return;
+  }
+  if (layout === 'days') {
+    const days = [...new Set(orders.map(order => order.date))].sort();
+    list.replaceChildren(...days.map(date => {
+      const items = orders.filter(order => order.date === date);
+      return h('section', { class:`cx-day-group${date === today ? ' is-today' : ''}` },
+        h('header', {}, h('b', {}, String(Number(date.slice(8)))), h('span', {}, dateText(date, { day:'numeric', month:'long' }).replace(/^\d+\s/u, ''), h('small', {}, `${dateText(date, { weekday:'long' })} · ${items.length} ${plural(items.length, 'заказ', 'заказа', 'заказов')}`))),
+        h('div', { class:'cx-day-group-list' }, ...items.map(compact)));
+    }));
     return;
   }
   list.replaceChildren(...orders.map(order => {
@@ -530,8 +652,14 @@ function priceText(item) {
   const min = Math.min(...prices);
   return `${item.priceFrom || prices.length > 1 ? 'от ' : ''}${money(min)}${item.unit ? ` / ${item.unit}` : ''}`;
 }
+function renderCatalogLayout() {
+  const layout = state.prefs.layout.catalog;
+  $('#cxCatalog').classList.toggle('is-list', layout === 'list');
+  $$('#cxCatalogLayout button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layout === layout)));
+}
 function renderCatalog() {
   const list = $('#cxCatalog');
+  renderCatalogLayout();
   if (!state.items.length) {
     list.replaceChildren(h('div', { class:'empty-state cx-empty' }, h('h3', {}, 'Каталог пока пуст'),
       h('p', {}, 'Добавьте первое изделие: название, фото и цену или цену «от». Начинки, размеры и сроки можно уточнить позже.'),
@@ -600,12 +728,41 @@ async function compressImage(file) {
   for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
   return btoa(binary);
 }
+// A form saves references to uploaded media. Keep the draft open until its files have IDs.
+const pendingUploads = new WeakMap();
+function setMediaFormBusy(form, active) {
+  const submit = form.querySelector('button[type="submit"]');
+  busy(submit, active);
+  const editable = can(form.id === 'cxItemForm' ? 'manageCatalog' : 'manageStorefront');
+  submit.disabled = active || !editable;
+  for (const input of form.querySelectorAll('input[type="file"]')) input.disabled = active || !editable;
+}
+function finishUpload(form) {
+  const batch = pendingUploads.get(form);
+  if (!batch) return;
+  pendingUploads.delete(form);
+  form.querySelector('button[type="submit"]').textContent = batch.saveLabel;
+  setMediaFormBusy(form, false);
+}
 async function uploadFiles(input, onUploaded) {
+  const form = input.form, submit = form.querySelector('button[type="submit"]');
   const files = [...input.files]; input.value = '';
-  for (const file of files) {
-    try { const data = await compressImage(file); const media = await api('media', { method:'POST', body:{ data } }); onUploaded(media.id); }
-    catch (error) { toast(error.message, true); }
-  }
+  if (!files.length || submit.disabled) return;
+  const batch = { saveLabel:submit.textContent };
+  pendingUploads.set(form, batch);
+  submit.textContent = 'Загружаем фото…';
+  setMediaFormBusy(form, true);
+  try {
+    for (const file of files) {
+      if (pendingUploads.get(form) !== batch) break;
+      try {
+        const data = await compressImage(file);
+        if (pendingUploads.get(form) !== batch) break;
+        const media = await api('media', { method:'POST', body:{ data } });
+        if (pendingUploads.get(form) === batch) onUploaded(media.id);
+      } catch (error) { if (pendingUploads.get(form) === batch) toast(error.message, true); }
+    }
+  } finally { if (pendingUploads.get(form) === batch) finishUpload(form); }
 }
 
 // ---------- storefront content ----------
@@ -625,7 +782,7 @@ function renderStorefront() {
     h('button', { type:'button', class:'text-button', onclick:() => copyPublicUrl() }, 'Скопировать'));
   const editable = can('manageStorefront');
   $$('input,select,textarea,button[type="submit"]', form).forEach(element => { element.disabled = !editable; });
-  $$('.cx-file input', form).forEach(element => { element.disabled = !editable; });
+  if (pendingUploads.has(form)) setMediaFormBusy(form, true);
   setStorefrontDirty(false);
 }
 function storefrontMediaChanged() { renderStorefrontMedia(); setStorefrontDirty(true); }
@@ -766,6 +923,46 @@ async function saveStorefront(changes, message) {
 // ---------- online payment (the confectioner's own Robokassa shop) ----------
 const PAYMENT_URL_LABELS = [['resultUrl', 'Result URL', 'resultMethod'], ['successUrl', 'Success URL', 'successMethod'], ['failUrl', 'Fail URL', 'failMethod']];
 async function copyText(value, message) { try { await navigator.clipboard.writeText(value); toast(message); } catch { toast(value); } }
+async function renderNotifications() {
+  const form = $('#cxNotifyForm'), note = $('#cxNotifyRecipients'), button = form.querySelector('[type="submit"]');
+  $('#cxNotifyError').textContent = '';
+  let data;
+  try { data = await api('notifications'); } catch (error) { note.textContent = error.message; form.elements.emailOrders.disabled = true; button.hidden = true; return; }
+  form.elements.emailOrders.checked = data.emailOrders; form.elements.emailOrders.disabled = !data.mayManage; button.hidden = !data.mayManage;
+  note.textContent = !data.mailAvailable ? 'Почта Nexus сейчас недоступна: письма не отправляются.'
+    : data.recipients.length ? `Письма получают: ${data.recipients.join(', ')}.${data.mayManage ? '' : ' Настройку меняет владелец или администратор.'}`
+    : 'Получателей пока нет.';
+  renderNotifyTelegram(data.telegram);
+}
+// Telegram is linked by each owner or administrator for their own chat.
+function renderNotifyTelegram(telegram, link = null) {
+  const box = $('#cxNotifyTelegram');
+  box.hidden = !telegram?.available;
+  if (box.hidden) return;
+  const open = $('#cxNotifyTelegramOpen'), safe = link && /^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[A-Za-z0-9_-]+$/u.test(link.url) ? link.url : null;
+  $('#cxNotifyTelegramState').textContent = telegram.linked ? 'Подключён. Сообщения о новых заявках приходят в ваш чат с ботом.'
+    : safe ? 'Откройте бота и нажмите «Запустить». Ссылка действует 15 минут и подходит только вам.'
+    : 'Сообщение о новой заявке придёт в ваш личный чат с ботом Pastry Workspace. Контактов покупателя в нём нет.';
+  open.hidden = !safe || telegram.linked; if (safe) open.href = safe; else open.removeAttribute('href');
+  $('#cxNotifyTelegramLink').hidden = telegram.linked || Boolean(safe);
+  $('#cxNotifyTelegramCheck').hidden = telegram.linked || !safe;
+  $('#cxNotifyTelegramUnlink').hidden = !telegram.linked;
+}
+async function notifyTelegram(action, button) {
+  busy(button, true); $('#cxNotifyError').textContent = '';
+  try {
+    const data = await api(`notifications/telegram/${action}`, { method:'POST', body:{} });
+    renderNotifyTelegram(data.telegram, data.link || null);
+    if (action === 'unlink') toast('Telegram отключён');
+  } catch (error) { $('#cxNotifyError').textContent = error.message; }
+  finally { busy(button, false); }
+}
+async function saveNotifications(form) {
+  const button = form.querySelector('[type="submit"]'); busy(button, true); $('#cxNotifyError').textContent = '';
+  try { await api('notifications', { method:'PUT', body:{ emailOrders:form.elements.emailOrders.checked } }); toast('Уведомления сохранены'); await renderNotifications(); }
+  catch (error) { $('#cxNotifyError').textContent = error.message; }
+  finally { busy(button, false); }
+}
 async function renderPayments() {
   const host = $('#cxPaymentsState'), form = $('#cxPaymentsForm');
   host.replaceChildren(h('p', { class:'cx-hint' }, 'Загружаем настройки…'));
@@ -838,7 +1035,7 @@ function orderPaymentBlock(order) {
 // ---------- settings ----------
 const SETTINGS_PAGES = { appearance:() => true, menu:() => true, shop:() => can('manageStorefront'), ordering:() => can('manageStorefront') || can('manageCustomers'),
   // The domain and Vertux access share one page; each card shows only with its right.
-  domain:() => can('manageDomain') || can('manageAccess'), payments:() => can('managePayments') };
+  domain:() => can('manageDomain') || can('manageAccess'), payments:() => can('managePayments') && state.context.payments?.configured === true, notifications:() => can('manageOrders') };
 function renderSettings() {
   $$('#cxSettingsNav [data-settings-page]').forEach(button => { button.hidden = !SETTINGS_PAGES[button.dataset.settingsPage](); });
   openSettingsPage(state.settingsPage);
@@ -857,7 +1054,7 @@ function openSettingsPage(page) {
   renderSettingsPage();
 }
 function renderSettingsPage() {
-  const renderers = { appearance:renderAppearance, menu:renderMenuSettings, shop:renderShopTheme, ordering:renderOrdering, domain:renderDomainAndAccess, payments:renderPayments };
+  const renderers = { appearance:renderAppearance, menu:renderMenuSettings, shop:renderShopTheme, ordering:renderOrdering, domain:renderDomainAndAccess, payments:renderPayments, notifications:renderNotifications };
   renderers[state.settingsPage]();
 }
 
@@ -871,12 +1068,27 @@ function renderAppearance() {
   const themes = state.context.options.cabinetThemes;
   $('#cxCabinetThemes').replaceChildren(...Object.entries(themes).map(([key, theme]) => themeCard({ label:theme.label, note:theme.note,
     checked:state.prefs.theme === key, preview:`cabinet-${key}`, onSelect:() => updatePrefs(prefs => { prefs.theme = key; }, { immediate:true }) })));
+  renderLayouts();
   const computed = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim().slice(0, 7);
   $('#cxCabinetAccent').value = state.prefs.accent || computed('--accent') || '#E8792B';
   $('#cxCabinetBackground').value = state.prefs.background || THEME_SURFACE[state.prefs.theme] || '#FFF8F1';
   $('#cxCabinetAccentReset').disabled = !state.prefs.accent && !state.prefs.background;
   renderLookControls('cabinet', { cardLight:state.prefs.cardLight, hasWallpaper:Boolean(state.prefs.wallpaper), shade:state.prefs.wallpaper?.shade ?? 65,
     accent:state.prefs.accent || computed('--accent') || '#E8792B' });
+}
+
+// «Раскладка разделов»: how Обзор, Заказы and Каталог are laid out, apart from the theme.
+function renderLayouts() {
+  $('#cxLayouts').replaceChildren(...Object.entries(LAYOUTS).map(([section, options]) => h('div', { class:'cx-layout-row' },
+    h('span', { class:'cx-layout-name', id:`cxLayout-${section}` }, LAYOUT_TITLES[section]),
+    h('div', { class:'cx-seg', role:'radiogroup', 'aria-labelledby':`cxLayout-${section}` }, ...options.map(([id, label]) => h('button', { type:'button', role:'radio',
+      'aria-checked':String(state.prefs.layout[section] === id), onclick:() => setLayout(section, id) }, label))))));
+}
+function setLayout(section, id) {
+  updatePrefs(prefs => { prefs.layout = { ...prefs.layout, [section]:id }; }, { immediate:true });
+  if (section === 'catalog' && state.view === 'catalog') renderCatalog();
+  if (section === 'orders' && state.view === 'orders') void loadOrders({ quiet:true });
+  if (section === 'overview' && state.view === 'overview' && state.overview) renderOverview();
 }
 
 // The same lighting and background controls for the cabinet and the storefront.
@@ -1145,7 +1357,11 @@ async function renderService() {
   } catch (error) { setState(host, error.message, 'error'); return; }
   const component = h('vertux-service-center', { section, 'hide-header':true });
   component.serviceAdapter = createAccountServiceAdapter({ productId, request:(path, body, method = body ? 'POST' : 'GET') => request(path, { method, body }) });
-  host.replaceChildren(component);
+  // Renewal and a tariff change are paid in the personal account of Nexus.
+  const renew = section === 'subscription' && can('manageDomain') ? h('div', { class:'panel cx-form cx-settings-card' },
+    h('p', { class:'cx-hint' }, 'Продлить подписку или перейти на другой тариф можно в личном кабинете Nexus: «Базовый» и «Расширенный», разовая оплата без автоматических списаний.'),
+    h('div', { class:'cx-actions' }, h('a', { class:'button primary compact-button', href:`/account.html?subscription=${productId}`, target:'_blank', rel:'noopener' }, 'Продлить или сменить тариф'))) : null;
+  host.replaceChildren(...(renew ? [renew] : []), component);
   themeService(component);
 }
 const SERVICE_THEME = '.subscription-access::before{display:none}.subscription-hero-note{display:none}.subscription-access-heading{padding-right:0}';
@@ -1402,6 +1618,8 @@ function bindEvents() {
     location.replace('/');
   });
   $('#cxOrdersRefresh').addEventListener('click', () => loadOrders());
+  $('#cxOverviewRefresh').addEventListener('click', () => loadOverview());
+  $$('#cxCatalogLayout button').forEach(button => button.addEventListener('click', () => setLayout('catalog', button.dataset.layout)));
   $('#cxOrderDialog').addEventListener('close', () => $('#cxOrderPanel').replaceChildren());
   $('#cxPrevMonth').addEventListener('click', () => { state.month = monthShift(state.month, -1); void loadCalendar(); });
   $('#cxNextMonth').addEventListener('click', () => { state.month = monthShift(state.month, 1); void loadCalendar(); });
@@ -1452,9 +1670,12 @@ function bindEvents() {
   });
   $('#cxAddItem').addEventListener('click', () => openItem(null));
   $$('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+  $('#cxItemDialog').addEventListener('close', () => finishUpload($('#cxItemForm')));
   $('#cxItemMediaInput').addEventListener('change', event => uploadFiles(event.currentTarget, id => { if (state.itemMedia.length < 8 && !state.itemMedia.includes(id)) state.itemMedia.push(id); renderItemMedia(); }));
   $('#cxItemForm').addEventListener('submit', async event => {
-    event.preventDefault(); const form = event.currentTarget, button = form.querySelector('[type="submit"]'), error = $('#cxItemError'); busy(button, true); error.textContent = '';
+    event.preventDefault(); const form = event.currentTarget, error = $('#cxItemError');
+    if (form.querySelector('[type="submit"]').disabled) return;
+    setMediaFormBusy(form, true); error.textContent = '';
     try {
       const value = name => form.elements[name].value;
       const body = { title:value('title'), summary:value('summary'), description:value('description'), composition:value('composition'), unit:value('unit') || 'шт.',
@@ -1467,7 +1688,7 @@ function bindEvents() {
       if (state.editing) await api(`catalog/${state.editing.id}`, { method:'PUT', body:{ ...body, revision:state.editing.revision } });
       else await api('catalog', { method:'POST', body });
       $('#cxItemDialog').close(); toast('Изделие сохранено'); await Promise.all([loadCatalog(), loadContext()]); renderOnboarding(); refreshPreview();
-    } catch (failure) { error.textContent = failure.message; } finally { busy(button, false); }
+    } catch (failure) { error.textContent = failure.message; } finally { setMediaFormBusy(form, false); }
   });
   $('#cxItemArchive').addEventListener('click', async event => {
     if (!state.editing || !confirm(`Удалить «${state.editing.title}» из каталога? Существующие заказы сохранятся.`)) return;
@@ -1486,7 +1707,9 @@ function bindEvents() {
   window.addEventListener('beforeunload', event => { if (state.preview.dirty) { event.preventDefault(); event.returnValue = ''; } });
   $('#cxSfRetry').addEventListener('click', reloadPreview);
   $('#cxStorefrontForm').addEventListener('submit', async event => {
-    event.preventDefault(); const form = event.currentTarget, button = form.querySelector('[type="submit"]'); busy(button, true);
+    event.preventDefault(); const form = event.currentTarget;
+    if (form.querySelector('[type="submit"]').disabled) return;
+    setMediaFormBusy(form, true);
     try {
       const field = name => form.elements[name].value;
       const changes = { name:field('name'), tagline:field('tagline'), description:field('description'), format:field('format'),
@@ -1495,10 +1718,14 @@ function bindEvents() {
         published:form.elements.published.checked, acceptingOrders:form.elements.acceptingOrders.checked };
       await saveStorefront(changes, changes.published ? 'Витрина сохранена и опубликована' : 'Витрина сохранена');
       setStorefrontDirty(false); renderStorefront();
-    } catch (error) { toast(error.message, true); } finally { busy(button, false); }
+    } catch (error) { toast(error.message, true); } finally { setMediaFormBusy(form, false); }
   });
   $('#cxDomainForm').addEventListener('submit', event => { event.preventDefault(); void saveDomain(event.currentTarget.elements.domain.value.trim()); });
   $('#cxPaymentsForm').addEventListener('submit', event => { event.preventDefault(); void savePayments(event.currentTarget); });
+  $('#cxNotifyForm').addEventListener('submit', event => { event.preventDefault(); void saveNotifications(event.currentTarget); });
+  $('#cxNotifyTelegramLink').addEventListener('click', event => { void notifyTelegram('link', event.currentTarget); });
+  $('#cxNotifyTelegramUnlink').addEventListener('click', event => { void notifyTelegram('unlink', event.currentTarget); });
+  $('#cxNotifyTelegramCheck').addEventListener('click', () => { void renderNotifications(); });
   $('#cxPaymentsDisable').addEventListener('click', event => { void disablePayments(event.currentTarget); });
   $('#cxDomainRemove').addEventListener('click', () => { if (confirm('Отключить свой домен? Витрина останется доступной по адресу Nexus.')) void saveDomain(''); });
   $('#cxDomainVerify').addEventListener('click', async event => {
@@ -1587,8 +1814,11 @@ function openWelcome() {
   next.focus();
 }
 
-function fatal(title, text) {
+function fatal(title, text, { pay = false } = {}) {
   $('#cxBoot').hidden = true; $('#cxShell').hidden = true;
+  const link = $('#cxPay');
+  link.hidden = !pay; $('#cxRetry').classList.toggle('primary', !pay); $('#cxRetry').classList.toggle('ghost', pay);
+  if (pay) link.href = `/account.html?subscription=${productId}`;
   $('#cxFatalTitle').textContent = title; $('#cxFatalText').textContent = text; $('#cxFatal').hidden = false;
 }
 
@@ -1600,11 +1830,12 @@ async function start() {
     await loadContext();
   } catch (error) {
     if (error.status === 401) { location.replace('/'); return; }
-    fatal(error.code === 'PLATFORM_ADMIN_DATA_PLANE_FORBIDDEN' ? 'Рабочие данные компании закрыты' : error.status === 403 ? 'Доступ приостановлен' : 'Кабинет недоступен', error.message);
+    fatal(error.code === 'PLATFORM_ADMIN_DATA_PLANE_FORBIDDEN' ? 'Рабочие данные компании закрыты' : error.status === 403 ? 'Доступ приостановлен' : 'Кабинет недоступен', error.message,
+      { pay:['SUBSCRIPTION_REQUIRED','SUBSCRIPTION_EXPIRED'].includes(error.code) });
     return;
   }
   // A failed preferences read keeps the default look; the cabinet still works.
-  try { state.prefs = await api('preferences'); } catch { toast('Не удалось загрузить ваши настройки меню — показан вид по умолчанию.', true); }
+  try { state.prefs = withDefaults(await api('preferences')); } catch { toast('Не удалось загрузить ваши настройки меню — показан вид по умолчанию.', true); }
   applyLook(); renderMenu();
   bindEvents();
   void loadOtherProducts();

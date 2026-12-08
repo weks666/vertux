@@ -8,13 +8,13 @@
   <title>Pastry Workspace · Vertux Nexus</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./fonts/fonts.css">
-  <link rel="stylesheet" href="./styles.css?v=20261113wue7">
-  <link rel="stylesheet" href="./cabinet.css?v=20261113wue7">
-  <link rel="stylesheet" href="./toaster.css?v=20261113wue7">
-  <script src="./toaster.js?v=20261113wue7" defer></script>
-  <script type="module" src="./demo-api.js?v=20261113wue7"></script>
-  <script type="module" src="./cabinet.js?v=20261113wue7"></script>
-  <link rel="stylesheet" href="./demo.css?v=20261113wue7">
+  <link rel="stylesheet" href="./styles.css?v=20261208gq7x">
+  <link rel="stylesheet" href="./cabinet.css?v=20261208gq7x">
+  <link rel="stylesheet" href="./toaster.css?v=20261208gq7x">
+  <script src="./toaster.js?v=20261208gq7x" defer></script>
+  <script type="module" src="./demo-api.js?v=20261208gq7x"></script>
+  <script type="module" src="./cabinet.js?v=20261208gq7x"></script>
+  <link rel="stylesheet" href="./demo.css?v=20261208gq7x">
 </head>
 <body class="cx-body">
   <a class="cx-skip" href="#cxMain">К содержанию</a>
@@ -24,7 +24,7 @@
       <p class="eyebrow">Кабинет кондитерской</p>
       <h1 id="cxFatalTitle">Кабинет недоступен</h1>
       <p id="cxFatalText">Проверьте доступ и попробуйте снова.</p>
-      <div class="cx-actions"><button class="button primary" type="button" id="cxRetry">Повторить</button><a class="button ghost" href="/launch?choose=1">Мои продукты</a></div>
+      <div class="cx-actions"><a class="button primary" id="cxPay" hidden>Оформить подписку</a><button class="button primary" type="button" id="cxRetry">Повторить</button><a class="button ghost" href="/launch?choose=1">Мои продукты</a></div>
     </div>
   </div>
   <div class="app-shell cx-shell" id="cxShell" hidden>
@@ -34,6 +34,7 @@
         <button class="icon-button cx-collapse" type="button" id="cxCollapse" aria-label="Свернуть меню" title="Свернуть меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
       </div>
       <nav class="nav cx-nav" id="cxNav" aria-label="Разделы кабинета">
+        <button class="nav-item" type="button" data-view-link="overview" data-section="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Обзор</span></button>
         <button class="nav-item" type="button" data-view-link="orders" data-section="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Заказы</span><b class="cx-badge" id="cxNewBadge" hidden></b></button>
         <button class="nav-item" type="button" data-view-link="calendar" data-section="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span>Календарь</span></button>
         <button class="nav-item" type="button" data-view-link="waitlist" data-section="waitlist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Лист ожидания</span><b class="cx-badge" id="cxWaitBadge" hidden></b></button>
@@ -64,6 +65,12 @@
       <section class="cx-onboarding panel" id="cxOnboarding" hidden aria-labelledby="cxOnboardingTitle">
         <div><p class="eyebrow">Первые шаги</p><h2 id="cxOnboardingTitle">Подготовьте витрину к первым заявкам</h2><p>Клиенты увидят страницу только после публикации. Начните с контактов и календаря — без них заявки не принимаются.</p></div>
         <ol class="cx-steps" id="cxSteps"></ol>
+      </section>
+
+      <section class="view" data-view="overview" aria-labelledby="cxTitle">
+        <div class="cx-toolbar"><p class="cx-lead">Что требует внимания: новые заявки, ближайшие выдачи и загрузка недели.</p><button class="button ghost compact-button" type="button" id="cxOverviewRefresh">Обновить</button></div>
+        <div class="cx-state" id="cxOverviewState" role="status"></div>
+        <div class="cx-overview" id="cxOverview"></div>
       </section>
 
       <section class="view" data-view="orders" aria-labelledby="cxTitle">
@@ -138,7 +145,7 @@
       </section>
 
       <section class="view" data-view="catalog" aria-labelledby="cxTitle">
-        <div class="cx-toolbar"><p class="cx-lead">Карточки изделий, которые увидят клиенты. Скрытые изделия остаются в кабинете.</p><button class="button primary compact-button" type="button" id="cxAddItem">Добавить изделие</button></div>
+        <div class="cx-toolbar"><p class="cx-lead">Карточки изделий, которые увидят клиенты. Скрытые изделия остаются в кабинете.</p><div class="cx-toolbar-end"><div class="cx-seg" id="cxCatalogLayout" role="group" aria-label="Вид каталога"><button type="button" data-layout="grid" aria-pressed="true">Плитка</button><button type="button" data-layout="list" aria-pressed="false">Список</button></div><button class="button primary compact-button" type="button" id="cxAddItem">Добавить изделие</button></div></div>
         <div class="cx-state" id="cxCatalogState" role="status"></div>
         <div class="cx-catalog" id="cxCatalog"></div>
       </section>
@@ -245,6 +252,7 @@
             <button type="button" data-settings-page="menu">Меню и клавиши</button>
             <button type="button" data-settings-page="shop">Витрина</button>
             <button type="button" data-settings-page="ordering">Заказы</button>
+            <button type="button" data-settings-page="notifications">Уведомления</button>
             <button type="button" data-settings-page="payments">Онлайн-оплата</button>
             <button type="button" data-settings-page="domain">Домен и доступ</button>
           </nav>
@@ -253,6 +261,7 @@
               <h2 id="cxAppearanceTitle">Внешний вид кабинета</h2>
               <p class="cx-hint">Тема видна только вам и сохраняется в вашем аккаунте: одинаково на телефоне и компьютере.</p>
               <div class="cx-theme-grid" id="cxCabinetThemes" role="radiogroup" aria-label="Тема кабинета"></div>
+              <div class="panel cx-form cx-settings-card"><h3 class="cx-subtitle">Раскладка разделов</h3><p class="cx-hint">Тема меняет цвета и шрифты, раскладка — как устроены разделы. Их можно сочетать как угодно.</p><div class="cx-layouts" id="cxLayouts"></div></div>
               <div class="panel cx-form cx-settings-card">
                 <div class="cx-inline"><label class="cx-color">Акцент кабинета<input type="color" id="cxCabinetAccent" value="#E8792B"></label><label class="cx-color">Фон<input type="color" id="cxCabinetBackground" value="#FFF8F1"></label><button class="button ghost compact-button" type="button" id="cxCabinetAccentReset">Исходная палитра</button></div>
               </div>
@@ -315,6 +324,21 @@
                 <label class="cx-switch"><input type="checkbox" id="cxAccountsSwitch"><span>Кабинет покупателя: вход по почте, история заказов и скидки</span></label>
                 <p class="cx-hint">Покупатель входит по коду из письма — имя и контакт подставятся сами, а заказы будут копиться для скидок. Заказывать без входа по-прежнему можно. Список покупателей и скидки — в разделе «Покупатели».</p>
                 <p class="cx-hint cx-warning" id="cxAccountsUnavailable" hidden>Вход покупателей по почте пока не настроен на сервере Nexus. Напишите в поддержку.</p>
+              </div>
+            </section>
+            <section class="cx-settings-page" data-settings-panel="notifications" aria-labelledby="cxNotifyTitle">
+              <h2 id="cxNotifyTitle">Уведомления о заявках</h2>
+              <p class="cx-hint">Когда покупатель оставляет заявку на витрине, владелец и администраторы получают письмо. Имя и контакты покупателя в письмо не попадают — они остаются в кабинете.</p>
+              <form class="panel cx-form cx-settings-card" id="cxNotifyForm" novalidate>
+                <label class="check-row"><input type="checkbox" name="emailOrders"><span>Письмо о новой заявке</span></label>
+                <p class="cx-hint" id="cxNotifyRecipients">Загружаем настройки…</p>
+                <p class="cx-domain-error" id="cxNotifyError" role="alert"></p>
+                <div class="cx-actions"><button class="button primary compact-button" type="submit">Сохранить</button></div>
+              </form>
+              <div class="panel cx-form cx-settings-card" id="cxNotifyTelegram" hidden>
+                <h3 class="cx-settings-sub">Telegram</h3>
+                <p class="cx-hint" id="cxNotifyTelegramState"></p>
+                <div class="cx-actions"><a class="button primary compact-button" id="cxNotifyTelegramOpen" target="_blank" rel="noopener" hidden>Открыть бота</a><button class="button ghost compact-button" type="button" id="cxNotifyTelegramLink">Подключить Telegram</button><button class="button ghost compact-button" type="button" id="cxNotifyTelegramCheck" hidden>Проверить подключение</button><button class="button ghost compact-button" type="button" id="cxNotifyTelegramUnlink" hidden>Отключить</button></div>
               </div>
             </section>
             <section class="cx-settings-page" data-settings-panel="payments" aria-labelledby="cxPaymentsTitle">

@@ -141,6 +141,7 @@ function renderShop() {
   $('#sfHero').classList.toggle('no-media', !showMedia); frame.parentElement.hidden = !showMedia;
   $('#sfPreviewBanner').hidden = !state.shop.preview || embedded;
   $('#sfDemoBanner').hidden = !state.shop.demo;
+  if(state.shop.demo){const entry=$('#sfDemoCabinet');entry.hidden=false;entry.onclick=showDemoCabinet;}
   if (state.shop.demo) $('#sfDemoBanner').textContent = `Это демо витрины для «${shop.name}». Мы собрали его из публичных постов вашего канала, чтобы показать, как клиенты будут выбирать десерт и дату. Заявки отсюда не отправляются. Демо удалится ${dateText(state.shop.demo.expiresAt.slice(0, 10), { day:'numeric', month:'long' })}.`;
   $('#sfClosedBanner').hidden = state.shop.preview || state.shop.accepting;
   $('#sfHeroAction').textContent = ordering ? shop.action : 'Посмотреть каталог';
@@ -163,7 +164,7 @@ function loadCart() {
 }
 function saveCart() {
   try { localStorage.setItem(cartKey(), JSON.stringify(state.cart)); } catch { /* the cart lives for this visit only */ }
-  renderTools();
+  renderTools(); syncCards();
 }
 function renderTools() {
   const count = state.cart.reduce((sum, line) => sum + line.quantity, 0), cart = cartOn() && (state.shop.accepting || demoOnly());
@@ -185,11 +186,13 @@ function renderCatalog(catalog) {
   }
   const accepting = state.shop.accepting || demoOnly();
   const cta = !accepting ? 'Подробнее' : cartOn() ? 'Выбрать' : 'Выбрать дату';
-  // «Добавить» on the photo only with the owner's cart; a tap on the card opens the item as before.
+  // «+» on the card only with the owner's cart; a tap on the card opens the item as before.
   const quickAdd = accepting && cartOn() && !(editor.on && editor.canCatalog);
   host.replaceChildren(...catalog.map((item, index) => {
-    const lead = Math.max(item.leadDays || 0, state.shop.calendar.leadDays || 0);
-    const card = h('article', { class:'sf-card', 'data-id':item.id },
+    const lead = Math.max(item.leadDays || 0, state.shop.calendar.leadDays || 0), inCart = quickAdd ? cartQty(item.id) : 0;
+    const card = h('article', { class:`sf-card${quickAdd ? ' has-ctl' : ''}${inCart ? ' is-in' : ''}`, 'data-id':item.id },
+      quickAdd ? runLine() : null,
+      quickAdd ? h('span', { class:'sf-in-cart', 'aria-hidden':'true' }, icon('check'), h('span', {}, inCartLabel(item, inCart))) : null,
       h('button', { type:'button', class:'sf-card-open', onclick:() => openCard(item), 'aria-label':`${item.title}, ${priceText(item)} — ${editor.on && editor.canCatalog ? 'изменить' : 'подробнее'}` },
         h('span', { class:'sf-card-photo' }, item.mediaIds[0] ? h('img', { src:media(item.mediaIds[0]), alt:'', loading:'lazy', draggable:'false' }) : h('span', { class:'sf-card-placeholder', 'aria-hidden':'true' }, item.title.slice(0, 1)),
           lead ? h('span', { class:'sf-card-badge' }, clockIcon(), `${lead} ${plural(lead, 'день', 'дня', 'дней')}`) : null),
@@ -197,7 +200,7 @@ function renderCatalog(catalog) {
           item.summary ? h('span', { class:'sf-card-summary' }, item.summary) : null,
           h('span', { class:'sf-card-meta' }, lead ? h('span', { class:'sf-card-lead' }, clockIcon(), `Срок от ${lead} ${plural(lead, 'дня', 'дней', 'дней')}`) : h('span'),
             h('span', { class:'sf-card-cta', 'aria-hidden':'true' }, cta, ' →')))),
-      quickAdd ? h('button', { type:'button', class:'sf-card-add', 'aria-label':`Добавить «${item.title}» в корзину`, onclick:event => quickAddItem(item, event.currentTarget) }, 'Добавить') : null,
+      quickAdd ? h('span', { class:'sf-card-ctl' }, cardControl(item)) : null,
       canMove ? h('div', { class:'sf-card-tools' },
         h('button', { type:'button', class:'sf-handle', 'aria-label':`Переместить «${item.title}». Стрелки меняют место`, title:'Перетащите, чтобы поменять порядок', onkeydown:event => moveByKey(event, item.id) }, '⋮⋮'),
         h('button', { type:'button', class:'sf-card-edit', onclick:() => post('edit', { target:'item', id:item.id }) }, 'Изменить')) : null);
@@ -212,17 +215,105 @@ function clockIcon() {
   svg.append(path);
   return svg;
 }
+// ---------- the card's cart control (30.11): «+» → a check → «− 1 +»; a green line runs
+// around the card and stays while the item is in the cart. Removing it plays the way back. ----------
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICONS = { plus:'M12 5v14M5 12h14', minus:'M5 12h14', check:'M5 12.5l4.5 4.5L19 7' };
+function icon(name) {
+  const svg = document.createElementNS(SVG_NS, 'svg'), path = document.createElementNS(SVG_NS, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('sf-ic');
+  path.setAttribute('d', ICONS[name]); svg.append(path);
+  return svg;
+}
+function runLine() {
+  const svg = document.createElementNS(SVG_NS, 'svg'), rect = document.createElementNS(SVG_NS, 'rect');
+  svg.setAttribute('aria-hidden', 'true'); svg.classList.add('sf-run');
+  rect.setAttribute('x', '1'); rect.setAttribute('y', '1'); rect.setAttribute('pathLength', '100');
+  svg.append(rect);
+  return svg;
+}
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cartQty = id => state.cart.filter(line => line.itemId === id).reduce((sum, line) => sum + line.quantity, 0);
+const hasOptions = item => item.sizes.length > 0 || item.fillings.length > 0 || item.decorations.length > 0;
+const inCartLabel = (item, count) => hasOptions(item) && count ? `В корзине · ${count}` : 'В корзине';
+// An item without choices gets «− n +» on the card; one with choices keeps «+», which opens its card for another variant.
+function cardControl(item, { ok = false } = {}) {
+  const count = cartQty(item.id);
+  if (count && !hasOptions(item)) {
+    return h('span', { class:'sf-qty', role:'group', 'aria-label':`«${item.title}» в корзине` },
+      h('button', { type:'button', class:'sf-qty-dec', 'aria-label':count <= item.minQuantity ? `Убрать «${item.title}» из корзины` : `Меньше: ${item.title}`, onclick:() => cardStep(item, -1) }, icon('minus')),
+      h('output', { 'aria-live':'polite' }, String(count)),
+      h('button', { type:'button', class:'sf-qty-inc', 'aria-label':`Больше: ${item.title}`, disabled:count >= item.maxQuantity, onclick:() => cardStep(item, 1) }, icon('plus')));
+  }
+  return h('button', { type:'button', class:`sf-add${ok ? ' is-ok' : ''}`, 'aria-label':hasOptions(item) ? `Выбрать вариант «${item.title}»` : `Добавить «${item.title}» в корзину`,
+    onclick:event => quickAddItem(item, event.currentTarget) }, h('span', { class:'sf-add-plus' }, icon('plus')), h('span', { class:'sf-add-ok' }, icon('check')));
+}
+function bumpCart() { const button = $('#sfCartButton'); button.classList.remove('sf-bump'); void button.offsetWidth; button.classList.add('sf-bump'); }
 // An item with sizes, fillings or decorations needs a choice first, so it opens on its cart form.
 function quickAddItem(item, button) {
-  if (item.sizes.length || item.fillings.length || item.decorations.length) { openItem(item); return; }
+  if (hasOptions(item)) { openItem(item); return; }
   const same = state.cart.find(entry => entry.itemId === item.id && !entry.size && !entry.filling && !entry.decoration);
   if (same) same.quantity = Math.min(item.maxQuantity, same.quantity + item.minQuantity);
   else if (state.cart.length >= 10) { openCart(); return; }
   else state.cart.push({ key:uuid(), itemId:item.id, size:'', filling:'', decoration:'', quantity:item.minQuantity });
-  saveCart();
-  button.textContent = 'В корзине ✓'; button.classList.add('is-added');
-  $('#sfCartButton').classList.remove('sf-bump'); void $('#sfCartButton').offsetWidth; $('#sfCartButton').classList.add('sf-bump');
-  setTimeout(() => { button.textContent = 'Добавить'; button.classList.remove('is-added'); }, 1600);
+  const card = button.closest('.sf-card');
+  // The check shows for a moment; meanwhile the sync leaves this card alone.
+  card.dataset.adding = '1'; button.classList.add('is-ok');
+  saveCart(); bumpCart();
+  const settle = () => {
+    delete card.dataset.adding;
+    const focused = card.contains(document.activeElement);
+    card.classList.remove('is-unrun', 'is-run'); card.classList.add('is-in');
+    $('.sf-in-cart span', card).textContent = inCartLabel(item, cartQty(item.id));
+    $('.sf-card-ctl', card).replaceChildren(cardControl(item));
+    if (focused) $('.sf-qty-inc', card)?.focus();
+    if (still()) return;
+    $('.sf-qty', card)?.classList.add('is-grow');
+    void card.offsetWidth; card.classList.add('is-run');
+  };
+  if (still()) settle(); else setTimeout(settle, 480);
+}
+function cardStep(item, delta) {
+  const line = state.cart.filter(entry => entry.itemId === item.id).at(-1);
+  if (!line) return;
+  line.quantity += delta;
+  if (line.quantity < item.minQuantity) state.cart = state.cart.filter(entry => entry !== line);
+  else line.quantity = Math.min(item.maxQuantity, line.quantity);
+  saveCart(); if (delta > 0) bumpCart();
+}
+// The cards always show what the cart holds, also after changes in the cart pane.
+function syncCards() {
+  $$('#sfCatalog .sf-card.has-ctl[data-id]').forEach(card => {
+    const item = catalogItem(card.dataset.id);
+    if (!item || card.dataset.adding) return;
+    const count = cartQty(item.id), was = card.classList.contains('is-in');
+    if (was && !count) { cardOut(card, item); return; }
+    if (!count) return;
+    card.classList.add('is-in');
+    $('.sf-in-cart span', card).textContent = inCartLabel(item, count);
+    const host = $('.sf-card-ctl', card), output = $('.sf-qty output', host);
+    if (output && !hasOptions(item)) {
+      output.textContent = String(count);
+      $('.sf-qty-inc', host).disabled = count >= item.maxQuantity;
+      $('.sf-qty-dec', host).setAttribute('aria-label', count <= item.minQuantity ? `Убрать «${item.title}» из корзины` : `Меньше: ${item.title}`);
+    } else if (!$('.sf-add', host) || !hasOptions(item)) host.replaceChildren(cardControl(item));
+  });
+}
+// Out of the cart: the line winds back, «− 1 +» shrinks into a check, the check turns into «+».
+function cardOut(card, item) {
+  const host = $('.sf-card-ctl', card), focused = card.contains(document.activeElement);
+  card.classList.remove('is-in', 'is-run');
+  const swap = () => {
+    if (cartQty(item.id)) return;
+    host.replaceChildren(cardControl(item, { ok:!still() }));
+    if (focused) $('.sf-add', host)?.focus();
+    if (!still()) requestAnimationFrame(() => requestAnimationFrame(() => $('.sf-add', host)?.classList.remove('is-ok')));
+  };
+  if (still()) { swap(); return; }
+  card.classList.remove('is-unrun'); void card.offsetWidth; card.classList.add('is-unrun');
+  clearTimeout(card.unrunTimer); card.unrunTimer = setTimeout(() => card.classList.remove('is-unrun'), 1200);
+  const qty = $('.sf-qty', host);
+  if (qty) { qty.classList.remove('is-grow'); qty.classList.add('is-shrink'); setTimeout(swap, 220); } else swap();
 }
 function openCard(item) {
   if (editor.suppressClick) return;
@@ -517,17 +608,22 @@ function renderForm() {
   if (profile) { form.elements.customerName.value = profile.name; }
   $('#sfWishesField').firstChild.textContent = waitlist ? 'Комментарий' : 'Пожелания';
   form.elements.wishes.placeholder = waitlist ? 'Например, подойдёт и соседняя дата' : 'Надпись, цвет, повод, аллергии';
-  $('#sfContactMethod').replaceChildren(...Object.entries(state.shop.contactMethods).map(([key, label]) => h('option', { value:key, selected:profile?.contactMethod === key }, label)));
+  // «Как связаться» — chips, as the item choices; one is always picked.
+  const methods = Object.entries(state.shop.contactMethods), picked = methods.some(([key]) => key === profile?.contactMethod) ? profile.contactMethod : methods[0]?.[0];
+  $('#sfContactMethod').replaceChildren(...methods.map(([key, label]) => h('label', { class:'sf-option' },
+    h('input', { type:'radio', name:'contactMethod', value:key, checked:key === picked }), h('span', {}, label))));
   if (profile) $('#sfContactValue').value = profile.contactValue;
   syncContactHint();
   const offer = $('#sfAccountOffer');
   offer.hidden = waitlist || !accountsOn() || Boolean(state.account) || demoOnly();
   offer.replaceChildren(...(offer.hidden ? [] : ['Есть кабинет покупателя? ', h('button', { type:'button', class:'sf-link', onclick:() => openAccount(() => { renderForm(); }) }, 'Войдите'),
     ' — имя и контакт подставятся, а заказ учтётся для скидок.']));
+  if(leadDemo){form.elements.customerName.value='Тестовый покупатель';form.elements.contactMethod.value='telegram';form.elements.contactValue.value='@pastry_demo_test';form.elements.consent.checked=true;}
   const shopName = state.shop.shop.name, privacy = state.shop.shop.privacyUrl;
   $('#sfConsentText').replaceChildren(`Передаю имя и контакт кондитерской «${shopName}», чтобы она ответила по ${waitlist ? 'листу ожидания' : 'заявке'}.`,
     ...(privacy ? [h('span', {}, ' ', h('a', { href:privacy, target:'_blank', rel:'noopener' }, 'Политика обработки данных'))] : []));
-  $('#sfSubmit').textContent = waitlist ? 'Встать в лист ожидания' : state.shop.shop.action;
+  if(leadDemo)$('#sfConsentText').textContent='Использовать вымышленный контакт для тестовой заявки.';
+  $('#sfSubmit').textContent = leadDemo&&!waitlist?'Оформить тестовую заявку':waitlist ? 'Встать в лист ожидания' : state.shop.shop.action;
   $('#sfSubmit').disabled = demoOnly();
   $('#sfFormError').textContent = embedded ? 'Это предпросмотр в кабинете: заявки отсюда не отправляются.'
     : state.shop.preview ? 'Это предпросмотр: отправка заявок отключена до публикации витрины.' : '';
@@ -535,7 +631,7 @@ function renderForm() {
 }
 
 function syncContactHint() {
-  const method = $('#sfContactMethod').value, input = $('#sfContactValue');
+  const method = $('#sfOrderForm').elements.contactMethod?.value || '', input = $('#sfContactValue');
   input.placeholder = CONTACT_HINTS[method] || '';
   input.type = method === 'email' ? 'email' : ['phone','whatsapp'].includes(method) ? 'tel' : 'text';
   input.autocomplete = method === 'email' ? 'email' : ['phone','whatsapp'].includes(method) ? 'tel' : 'off';
@@ -593,17 +689,47 @@ async function submit(event) {
   } finally { state.submitting = false; button.disabled = demoOnly(); button.removeAttribute('aria-busy'); }
 }
 
+// The validated demo receipt stays in this browser tab. It contains no name,
+ // address, phone, merchant account or payment capability.
+const demoStorage='pastry-test-orders:'+leadDemo;
+let demoReceipts=[];
+if(leadDemo){try{demoReceipts=JSON.parse(sessionStorage.getItem(demoStorage)||'[]');if(!Array.isArray(demoReceipts))demoReceipts=[];}catch{}}
+function showDemoCabinet(){
+  const pane=$('#sfDone'),dialog=$('#sfItemDialog');
+  pane.replaceChildren(h('h2',{},'Демо-кабинет кондитера'),h('p',{},'Тестовые заявки этой вкладки'),
+    ...demoReceipts.map(r=>h('article',{class:'sf-banner'},h('strong',{},r.title),h('p',{},dateText(r.date,{day:'numeric',month:'long'})+' · Нужно связаться'))),
+    h('button',{type:'button',class:'sf-button',onclick:()=>dialog.close()},'Вернуться к каталогу'));
+  if(!dialog.open)dialog.showModal();showPane('done');
+}
+// The check with two rings that go out from it.
+const doneMark = () => h('div', { class:'sf-done-mark', 'aria-hidden':'true' }, icon('check'), h('i'), h('i'));
+// The status link as a line with «Скопировать»: the customer keeps it to check the request later.
+function statusLink(link) {
+  const copy = h('button', { type:'button', class:'sf-copy', onclick:async () => {
+    try { await navigator.clipboard.writeText(link); copy.textContent = 'Скопировано'; }
+    catch { getSelection()?.selectAllChildren(text); copy.textContent = 'Выделено — скопируйте'; }
+    setTimeout(() => { copy.textContent = 'Скопировать'; }, 2200);
+  } }, 'Скопировать');
+  const text = h('a', { href:link }, link.replace(/^https?:\/\//u, ''));
+  return h('div', { class:'sf-done-link' }, h('p', {}, 'Статус заявки можно проверить по ссылке — сохраните её.'), h('div', { class:'sf-done-url' }, text, copy));
+}
 function renderDone(result) {
   const pane = $('#sfDone'), shopName = state.shop.shop.name;
-  if (result.demo) {
-    pane.replaceChildren(h('div', { class:'sf-done-mark', 'aria-hidden':'true' }, '✓'), h('h2', {}, result.waitlist ? 'Так клиент встаёт в лист ожидания' : 'Так клиент отправляет заявку'),
+  if(result.demo&&!result.waitlist&&leadDemo){
+    const receipt={id:state.requestId,title:result.itemTitle,date:result.date};
+    demoReceipts=[receipt,...demoReceipts.filter(r=>r.id!==receipt.id)].slice(0,20);
+    try{sessionStorage.setItem(demoStorage,JSON.stringify(demoReceipts));}catch{}
+    pane.replaceChildren(doneMark(),h('h2',{},'Тестовая заявка оформлена'),h('p',{},receipt.title+' · '+dateText(receipt.date,{day:'numeric',month:'long'})),
+      h('button',{type:'button',class:'sf-button',onclick:showDemoCabinet},'Открыть демо-кабинет кондитера'));
+  }else if (result.demo) {
+    pane.replaceChildren(doneMark(), h('h2', {}, result.waitlist ? 'Так клиент встаёт в лист ожидания' : 'Так клиент отправляет заявку'),
       h('p', {}, result.waitlist
         ? `В вашей витрине клиент попал бы в лист ожидания на ${dateText(state.date, { day:'numeric', month:'long' })}, а вы увидели бы его в кабинете, когда дата освободится.`
         : 'В вашей витрине эта заявка пришла бы вам в кабинет с пометкой «Нужно связаться», а клиент получил бы ссылку, чтобы проверять статус.'),
       h('p', {}, 'Это демо: ничего не отправлено и не сохранено.'),
       h('button', { type:'button', class:'sf-button', onclick:() => $('#sfItemDialog').close() }, 'Вернуться к каталогу'));
   } else if (result.waitlist) {
-    pane.replaceChildren(h('div', { class:'sf-done-mark', 'aria-hidden':'true' }, '✓'), h('h2', {}, 'Вы в листе ожидания'),
+    pane.replaceChildren(doneMark(), h('h2', {}, 'Вы в листе ожидания'),
       h('p', {}, `Если ${dateText(state.date, { day:'numeric', month:'long' })} освободится, «${shopName}» свяжется с вами по указанному контакту.`),
       h('button', { type:'button', class:'sf-button', onclick:() => $('#sfItemDialog').close() }, 'Вернуться к каталогу'));
   } else {
@@ -611,11 +737,13 @@ function renderDone(result) {
     const chosen = state.checkout ? '' : optionsText(state.choice || {});
     const what = result.lines?.length > 1 ? result.lines.map(line => `${line.itemTitle} × ${line.quantity}`).join(', ') : `${result.itemTitle}${chosen ? ` (${chosen})` : ''}`;
     const when = `${dateText(result.date, { day:'numeric', month:'long' })}${result.pickupWindow ? `, ${result.pickupWindow}` : ''}`;
-    pane.replaceChildren(...[h('div', { class:'sf-done-mark', 'aria-hidden':'true' }, '✓'), h('h2', {}, `Заявка №${result.number} отправлена`),
+    pane.replaceChildren(...[doneMark(), h('h2', {}, `Заявка №${result.number} отправлена`),
       h('p', {}, `${what} на ${when}. Статус: «${result.statusLabel}».${!result.discountPercent && result.estimateMinor !== null && result.estimateMinor !== undefined ? ` Ориентировочно ${result.estimateFrom ? 'от ' : ''}${money(result.estimateMinor)}.` : ''} Кондитерская свяжется с вами, чтобы подтвердить детали и стоимость.`),
       orderTrack(result.status || 'new'),
       result.discountPercent ? h('p', { class:'sf-done-discount' }, `Скидка постоянного покупателя ${result.discountPercent}%${result.totalMinor !== null && result.totalMinor !== undefined ? `: ориентировочно ${result.estimateFrom ? 'от ' : ''}${money(result.totalMinor)}` : ''}.`) : null,
-      state.account ? h('p', {}, 'Заявка уже в вашем кабинете покупателя.') : link ? h('p', { class:'sf-done-link' }, 'Статус заявки можно проверить по ссылке — сохраните её: ', h('a', { href:link }, 'открыть статус')) : null,
+      state.account ? h('p', {}, 'Заявка уже в вашем кабинете покупателя.') : link ? statusLink(link) : null,
+      !state.account && accountsOn() ? h('p', { class:'sf-done-sub' }, 'В кабинете покупателя видны все ваши заявки и их статусы. ',
+        h('button', { type:'button', class:'sf-link', onclick:() => openAccount() }, 'Войти')) : null,
       h('button', { type:'button', class:'sf-button', onclick:() => $('#sfItemDialog').close() }, 'Готово')].filter(Boolean));
   }
   showPane('done');
@@ -647,7 +775,7 @@ async function showOrderStatus(token) {
   host.hidden = false; host.replaceChildren(h('p', {}, 'Проверяем статус заявки…'));
   try {
     const order = await api(`/orders/${encodeURIComponent(token)}`);
-    host.replaceChildren(h('p', { class:'sf-status-label' }, `Заявка №${order.number}`), h('h2', {}, order.statusLabel),
+    fill(host, h('p', { class:'sf-status-label' }, `Заявка №${order.number}`), h('h2', {}, order.statusLabel),
       h('p', {}, `${order.itemTitle} · ${dateText(order.date, { day:'numeric', month:'long', weekday:'long' })}${order.pickupWindow ? `, ${order.pickupWindow}` : ''}`),
       orderTrack(order.status), orderPayment(order.payment));
     host.dataset.status = order.status;
