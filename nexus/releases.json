@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-0-6-105",
+      "date": "2026-12-11",
+      "versions": {
+        "Nexus": "0.6.105"
+      },
+      "title": {
+        "ru": "Отдельные окна чатов и голосовые сообщения",
+        "en": "Separate chat windows and voice messages"
+      },
+      "changes": [
+        {
+          "type": "added",
+          "ru": "В рабочем пространстве с поддержкой этой функции диалог можно открыть в отдельном окне Nexus и вернуться к списку чатов в первом окне.",
+          "en": "Workspaces that support chat windows can open a conversation in its own Nexus window and keep the chat list open in the first window."
+        },
+        {
+          "type": "added",
+          "ru": "При записи голосового сообщения Nexus запрашивает доступ к микрофону в окне рабочего пространства.",
+          "en": "Nexus asks for microphone access in the workspace window when recording a voice message."
+        }
+      ]
+    },
+    {
       "id": "nexus-0-6-104-invest-0-6-63",
       "date": "2026-12-05",
       "versions": {
