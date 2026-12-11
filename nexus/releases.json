@@ -2,6 +2,33 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-mobile-inbox-20261211",
+      "date": "2026-12-11",
+      "versions": {},
+      "label": "Nexus Web",
+      "title": {
+        "ru": "Чаты и почта на телефоне",
+        "en": "Chats and mail on mobile"
+      },
+      "changes": [
+        {
+          "type": "changed",
+          "ru": "В мобильном Nexus все разделы помещаются в шапке. В поддержке форма нового обращения расположена над историей.",
+          "en": "All Nexus sections fit in the mobile header. In Support, the new request form appears above previous requests."
+        },
+        {
+          "type": "changed",
+          "ru": "В рабочем пространстве списки чатов и писем занимают больше места. Поиск расположен сверху, почта и чаты доступны в нижней панели.",
+          "en": "Workspace gives conversations and mail more room on small screens, with search at the top and both inboxes in the bottom navigation."
+        },
+        {
+          "type": "added",
+          "ru": "В личных чатах Telegram галочки показывают доставку в Telegram и подтверждённое прочтение. Статус обновляется в открытом чате.",
+          "en": "Check marks in private Telegram conversations show delivery to Telegram and confirmed reads. The status updates in the open chat."
+        }
+      ]
+    },
+    {
       "id": "nexus-0-6-105",
       "date": "2026-12-11",
       "versions": {
