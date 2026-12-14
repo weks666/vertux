@@ -2,6 +2,52 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-0-6-107",
+      "date": "2026-12-15",
+      "versions": {
+        "Nexus": "0.6.107"
+      },
+      "title": {
+        "ru": "Личные чаты в окне Nexus",
+        "en": "Personal chats in the Nexus window"
+      },
+      "changes": [
+        {
+          "type": "added",
+          "ru": "В рабочих пространствах с поддержкой личного MAX владелец может открыть веб-версию мессенджера прямо в Nexus и отвечать от своего имени.",
+          "en": "Owners of supported workspaces can open MAX Web inside Nexus and reply from their personal account."
+        },
+        {
+          "type": "changed",
+          "ru": "Кнопка «К чатам» возвращает к рабочим диалогам. При закрытии окна рабочего пространства Nexus стирает локальные данные входа в MAX.",
+          "en": "Back to chats returns you to your work conversations. Closing the workspace window clears the local MAX sign-in data."
+        }
+      ]
+    },
+    {
+      "id": "nexus-0-6-106",
+      "date": "2026-12-12",
+      "versions": {
+        "Nexus": "0.6.106"
+      },
+      "title": {
+        "ru": "Уведомления поверх окон",
+        "en": "Notifications above other windows"
+      },
+      "changes": [
+        {
+          "type": "added",
+          "ru": "Входящие сообщения в поддерживаемых рабочих пространствах появляются поверх других окон. Можно продолжать печатать в текущем приложении.",
+          "en": "Incoming messages from supported workspaces appear above other windows while you keep typing in the current app."
+        },
+        {
+          "type": "added",
+          "ru": "Нажмите на уведомление, чтобы перейти в диалог. Крестик закрывает уведомление без перехода в чат.",
+          "en": "Click a notification to open the conversation, or dismiss it with the close button."
+        }
+      ]
+    },
+    {
       "id": "nexus-mobile-inbox-20261211",
       "date": "2026-12-11",
       "versions": {},
