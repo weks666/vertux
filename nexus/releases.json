@@ -2,6 +2,39 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "invest-0-6-70",
+      "date": "2026-12-15",
+      "versions": {
+        "Invest": "0.6.70"
+      },
+      "title": {
+        "ru": "Быстрый поиск и компактные вкладки в терминале",
+        "en": "Quicker search and compact terminal tabs"
+      },
+      "changes": [
+        {
+          "type": "changed",
+          "ru": "Нажмите на название инструмента, чтобы открыть поиск. Цена и источник остаются на месте, когда вы прокручиваете вкладки.",
+          "en": "Select the instrument name to open search. The price and data source stay in place as you scroll through tabs."
+        },
+        {
+          "type": "fixed",
+          "ru": "В меню CoinMarketCap интервалы идут по порядку от пяти минут до месяца. Кнопки больше не разъезжаются при смене масштаба.",
+          "en": "CoinMarketCap intervals stay aligned and appear in order from five minutes to one month."
+        },
+        {
+          "type": "changed",
+          "ru": "График открывается, пока загружаются рисунки. История цен CoinMarketCap больше не ждёт медленного обновления последней цены.",
+          "en": "Charts open while drawings load. CoinMarketCap price history can appear before the latest quote arrives."
+        },
+        {
+          "type": "fixed",
+          "ru": "При временном сбое связи терминал показывает причину и кнопку повтора. При обновлении того же интервала последний загруженный график остаётся на экране.",
+          "en": "If the connection stalls, the terminal explains what happened and offers a retry. The last chart stays visible when a refresh of the same interval fails."
+        }
+      ]
+    },
+    {
       "id": "nexus-0-6-107",
       "date": "2026-12-15",
       "versions": {
