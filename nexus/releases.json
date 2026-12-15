@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-0-6-108",
+      "versions": {
+        "Nexus": "0.6.108"
+      },
+      "date": "2026-12-15",
+      "title": {
+        "ru": "Обновление Invest через каталог Nexus",
+        "en": "Update Invest from the Nexus catalog"
+      },
+      "changes": [
+        {
+          "type": "changed",
+          "ru": "Откройте каталог и нажмите «Обновить Invest», чтобы перейти на версию 0.6.70 с сохранением счетов, истории и рисунков.",
+          "en": "Select Update Invest in the catalog to move to version 0.6.70 and keep your accounts, history and drawings."
+        },
+        {
+          "type": "fixed",
+          "ru": "Каталог подсказывает, когда нужно обновить Invest, проверить соединение или заново войти в Nexus.",
+          "en": "The catalog now tells you when to update Invest, check your connection or sign in to Nexus again."
+        }
+      ]
+    },
+    {
       "id": "invest-0-6-70",
       "date": "2026-12-15",
       "versions": {
