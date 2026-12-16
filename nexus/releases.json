@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-0-6-109",
+      "date": "2026-12-16",
+      "versions": {
+        "Nexus": "0.6.109"
+      },
+      "title": {
+        "ru": "Сохранение файлов и уведомления Windows",
+        "en": "Saving files and Windows notifications"
+      },
+      "changes": [
+        {
+          "type": "fixed",
+          "ru": "В поддерживаемых рабочих пространствах теперь можно выбрать папку для вложения и сохранить файл с исходным именем.",
+          "en": "In supported workspaces, you can now choose a folder and save attachments with their original file names."
+        },
+        {
+          "type": "changed",
+          "ru": "Когда окно свёрнуто, уведомления о новых письмах и сообщениях появляются в Windows. В настройках можно выбрать каналы и скрыть текст.",
+          "en": "Supported workspaces can show Windows notifications for new mail and messages while minimized. Choose channels and hide previews in settings."
+        }
+      ]
+    },
+    {
       "id": "nexus-0-6-108",
       "versions": {
         "Nexus": "0.6.108"
