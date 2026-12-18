@@ -97,7 +97,7 @@ window.FILM = (() => {
       <div class="cx-b dis"><span class="cx-mono">+</span><span><b>Другие брокеры</b><small>Расширение списка планируется, сроки пока не объявлены</small></span><span class="cx-tag">В планах</span></div></section>
     <section class="cx-s" data-s="2"><div class="cx-lbl">Брокерский ключ Т-Инвестиций</div>
       <label class="field cx-field">${ic('i-shield')}<input id="cx-key" placeholder="Вставьте ключ из приложения брокера"></label>
-      <div class="cx-note">${ic('i-eye')}<span>Ключ с доступом только для просмотра. Он хранится на этом компьютере; Invest не отправляет торговые поручения.</span></div>
+      <div class="cx-note">${ic('i-eye')}<span>В этом примере ключ хранится на компьютере и разрешает только просмотр портфеля.</span></div>
       <div class="cx-foot"><button class="btn btn-primary" id="cx-go" type="button">Проверить и подключить</button></div></section>
     <section class="cx-s" data-s="3"><div class="cx-check"><span class="cx-spin"></span>Проверяем ключ и ищем счета…</div>
       <div class="cx-found"><div class="cx-ok">${ic('i-ok')}Подключено · найдено 4 счёта</div>${CX_ACC.map(([n, t]) => `<div class="cx-acc"><span class="tbank">Т</span><span>${n}</span><span class="s">${t}</span></div>`).join('')}</div>

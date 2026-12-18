@@ -151,6 +151,17 @@
       ]
     },
     {
+      "id": "broker-orders",
+      "freeValue": "no",
+      "ru": "Заявки через Т-Банк",
+      "en": "Orders through T-Bank",
+      "values": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    {
       "id": "futoi",
       "freeValue": "no",
       "ru": "История MOEX FUTOI · задержка 15 дней",

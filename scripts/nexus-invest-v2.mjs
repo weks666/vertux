@@ -155,7 +155,7 @@ function steps() {
   const t = live[0];
   const list = [
     [['Установите приложение', 'Install the app'], ['Скачайте Nexus для Windows и войдите в аккаунт.', 'Download Nexus for Windows and sign in.']],
-    [live.length === 1 ? [`Подключите ${t[0][0]}`, `Connect ${t[0][1]}`] : ['Подключите брокера', 'Connect your broker'], ['Следуйте подсказкам защищённого подключения с доступом для просмотра.', 'Follow the secure connection steps with read-only access.'], true],
+    [live.length === 1 ? [`Подключите ${t[0][0]}`, `Connect ${t[0][1]}`] : ['Подключите брокера', 'Connect your broker'], ['Для просмотра портфеля достаточно ключа с правами на чтение.', 'A read-only key is enough to view your portfolio.'], true],
     [['Откройте свой Workspace', 'Open your Workspace'], ['После синхронизации появятся счета, позиции и история операций.', 'Your accounts, positions and transaction history appear after sync.']]
   ];
   const chips = `<div class="iv-chips"><span class="iv-bchip">${mono(t[1], t[2], t[3], 'sm')}${tr(...t[0])}${ic('check')}</span><a class="iv-bchip more" href="#brokers">${tr('Все подключения', 'All connections')}${ic('go')}</a></div>`;
@@ -242,7 +242,7 @@ function plans() {
 }
 
 const FAQ = [
-  ['Это терминал для торговли?', 'Is this a trading terminal?', 'Нет. Сейчас Invest подключается к Т-Инвестициям для просмотра данных. Заметки и торговые планы не размещают заявки у брокера.', 'No. Invest currently connects to T-Investments to read data. Notes and trading plans do not place broker orders.'],
+  ['Можно отправить заявку брокеру из Invest?', 'Can I submit orders to my broker from Invest?', 'Да. На Plus, Pro и во время пробного периода владелец портфеля может подключить торговый ключ Т-Банка. Вы подтверждаете каждую заявку в терминале, а исполняет её брокер. Заметки и планы сделок не создают заявок.', 'Yes. Portfolio owners on Plus, Pro or an active trial can connect a T-Bank trading key. You confirm each order in the terminal. Your broker handles execution. Notes and trading plans never place orders.'],
   ['Можно посмотреть без подключения счёта?', 'Can I explore without connecting an account?', 'Да. Демо выше работает на вымышленных данных и не запрашивает брокерский ключ.', 'Yes. The demo above uses synthetic data and never asks for a broker key.'],
   ['Где находится мой портфель?', 'Where is my portfolio stored?', 'Рабочая база Invest и брокерский ключ находятся на вашем Windows-компьютере. Сайт управляет аккаунтом и подпиской, но не заменяет локальное приложение.', 'The Invest database and broker key are stored on your Windows computer. The website manages your account and subscription; it does not replace the local application.'],
   ['Когда можно оформить подписку?', 'When can I subscribe?', 'Зарегистрироваться можно уже сейчас: после подтверждения почты аккаунт работает на бесплатном тарифе без срока, а 30 дней тарифа Pro включаются кнопкой в кабинете. Доступность оплаты платных тарифов отображается в кабинете. Текущие условия и стоимость опубликованы в оферте.', 'You can register now: after you verify your email, your account works on the free plan with no time limit, and 30 days of Pro start with one button in your account. Payment availability for the paid plans is shown in your account. Current terms and prices are published in the public offer.']

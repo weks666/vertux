@@ -2,6 +2,28 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-web-subscriptions-20261218",
+      "date": "2026-12-18",
+      "versions": {},
+      "label": "Nexus Web",
+      "title": {
+        "ru": "Тарифы Nexus и торговые заявки в Invest",
+        "en": "Nexus plans and trading in Invest"
+      },
+      "changes": [
+        {
+          "type": "fixed",
+          "ru": "На страницах Invest, тарифов и безопасности уточнили, когда можно отправлять заявки брокеру и какой ключ Т-Банка для этого нужен.",
+          "en": "The Invest, pricing and security pages now explain when you can submit orders to your broker and which T-Bank key you need."
+        },
+        {
+          "type": "changed",
+          "ru": "Убрали дублирующую витрину. Тарифы Invest и Pastry, условия оплаты и вход в кабинет доступны с главной страницы Nexus.",
+          "en": "We removed the duplicate storefront. You can reach Invest and Pastry plans, payment terms and your account from the Nexus homepage."
+        }
+      ]
+    },
+    {
       "id": "nexus-0-6-109",
       "date": "2026-12-16",
       "versions": {
