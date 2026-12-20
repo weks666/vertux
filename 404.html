@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#100f1b">
+  <title>404 · Страница не найдена — Vertux</title>
+  <link rel="icon" href="/nexus/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/nexus/assets/fonts/rubik.css">
+  <link rel="stylesheet" href="/nexus/assets/blocks.css">
+  <script defer src="/nexus/assets/glass-fold.js"></script>
+  <script type="module" src="/nexus/assets/blocks.js"></script>
+</head>
+<body>
+  <div class="nx-atmosphere" aria-hidden="true"></div>
+  <header>
+    <a href="/nexus/" class="brand" aria-label="Vertux Nexus">
+      <img src="/nexus/assets/vertux-mark.png" width="34" height="34" alt="">
+      <span>Vertux<small>NEXUS</small></span>
+    </a>
+    <nav>
+      <button id="language" type="button" aria-label="Switch to English" hidden>
+        <span lang="ru">RU</span><i></i><span lang="en">EN</span>
+      </button>
+      <a class="account" href="https://nexus.vertux.online/account.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+        <span data-text="account">Кабинет</span>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <section class="copy">
+      <div class="eyebrow" data-text="error">Ошибка 404</div>
+      <h1><span data-text="page">Страница</span> <em data-text="missing">не найдена</em></h1>
+      <p data-text="description">Возможно, ссылка устарела или в адресе есть опечатка.</p>
+      <a class="home" href="/nexus/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        <span id="destination">Вернуться в Nexus</span>
+      </a>
+      <noscript><a href="/">На главную Vertux</a></noscript>
+    </section>
+    <section class="game" aria-label="Разбей 404" hidden>
+      <div class="console">
+        <div class="toolbar">
+          <div class="level">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
+            <span data-text="level">Уровень</span> <b id="number">01</b>
+          </div>
+          <div class="count">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v5H3zm11 0h7v5h-7zM3 14h7v5H3z"/><path d="m16.5 13.4 5.2 3-2.3 4-5.2-3z"/></svg>
+            <span class="sr" data-text="cleared">Разбито блоков</span>
+            <b id="hits">0</b><span id="total"></span>
+          </div>
+        </div>
+        <div class="court">
+          <svg id="board" viewBox="0 0 800 432" aria-hidden="true">
+            <defs>
+              <linearGradient id="crystal" x2="0" y2="1">
+                <stop stop-color="#f8f6ff" stop-opacity=".94"/>
+                <stop offset=".16" stop-color="#e7deff" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#ad8fee" stop-opacity=".68"/>
+              </linearGradient>
+              <linearGradient id="handle" x2="0" y2="1">
+                <stop stop-color="#fff"/><stop offset=".42" stop-color="#dfd2ff"/><stop offset="1" stop-color="#a485ef"/>
+              </linearGradient>
+              <radialGradient id="glow">
+                <stop stop-color="#c1a5ff" stop-opacity=".53"/><stop offset="1" stop-color="#9863ec" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g id="bricks" fill="url(#crystal)" stroke="#f2eeff" stroke-opacity=".76" stroke-width="1.2"></g>
+            <path id="aim" stroke="#e4d9ff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray=".5 13" opacity=".48"/>
+            <g id="paddle">
+              <ellipse rx="140" ry="40" fill="url(#glow)" opacity=".58"/>
+              <rect rx="8" fill="url(#handle)" stroke="#fff" stroke-opacity=".55"/>
+            </g>
+            <g id="trail" fill="#d3c0ff"></g>
+            <g id="ball">
+              <circle r="36" fill="url(#glow)"/>
+              <circle id="core" r="8" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="controls">
+          <button type="button" id="play" aria-controls="board">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></svg>
+            <span>Играть</span>
+          </button>
+          <div id="hint" role="status"></div>
+        </div>
+      </div>
+      <div class="save">
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="save-icon"><path d="M5 3h13l3 3v15H3V3h2Zm2 0v7h10V3M8 21v-6h8v6"/></svg>
+        <span id="save-state" role="status"></span>
+        <button type="button" id="retry" data-text="retry" hidden>Повторить</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

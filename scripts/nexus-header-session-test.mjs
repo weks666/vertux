@@ -6,7 +6,7 @@ const source=readFileSync(new URL('../nexus/assets/header-session.js',import.met
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function setup(hostname='vertux.online'){
  const listeners={},links=Array.from({length:2},()=>({textContent:'',dataset:{},attributes:{},classList:{toggle(name,value){this[name]=value;}},setAttribute(key,value){this.attributes[key]=value;}}));
- const document={documentElement:{lang:'ru'},hidden:false,querySelectorAll:()=>links,addEventListener:(name,fn)=>listeners[name]=fn};
+ const document={documentElement:{lang:'ru'},hidden:false,querySelector:()=>null,querySelectorAll:()=>links,addEventListener:(name,fn)=>listeners[name]=fn};
  const state={reply:{authenticated:false},calls:0,fail:false};
  runInNewContext(source,{document,location:{hostname},window:{addEventListener:(name,fn)=>listeners[name]=fn},AbortController,setTimeout,clearTimeout,
   fetch:async(url,options)=>{state.calls++;assert.equal(url,'https://nexus.vertux.online/api/auth/site-session');assert.equal(options.credentials,'include');assert.equal(options.cache,'no-store');if(state.fail)throw Error('offline');return{ok:true,json:async()=>({ok:true,data:state.reply})};}});
