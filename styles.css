@@ -616,6 +616,7 @@ a { color: inherit; }
   .section { padding: var(--s24) 0; }
 }
 @media (max-width: 560px) {
+  .proc-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-stats { grid-template-columns: 1fr; }
   .cf-row { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
@@ -1237,7 +1238,9 @@ html:not([lang="en"]) .contact-title { font-weight: 400; }
 .live-wrap { position: relative; aspect-ratio: 16/10; overflow: hidden; background: var(--bg); }
 .live-wrap iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: top left; pointer-events: none; }
 .live-wrap .iframe-overlay { opacity: 0; }
-.concept-card:hover .iframe-overlay, .work:hover .iframe-overlay { opacity: 1; }
+.concept-card:hover .iframe-overlay, .concept-card .iframe-overlay:focus-visible, .work:hover .iframe-overlay { opacity: 1 !important; }
+.concept-card .iframe-overlay:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+.concept-card .cc-case-link:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; }
 
 /* CONCEPTS as horizontal ribbon (scales to many) */
 .concept-row {
@@ -1249,7 +1252,14 @@ html:not([lang="en"]) .contact-title { font-weight: 400; }
 /* dragging the ribbon must not select text or ghost-drag images */
 .concept-row, .concept-track { user-select: none; -webkit-user-select: none; -ms-user-select: none; }
 .concept-track img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
-@media (max-width: 520px) { .concept-track .concept-card { flex-basis: 300px; width: 300px; } }
+.concept-track a { -webkit-user-drag: none; }
+.concept-row { touch-action: pan-y pinch-zoom; }
+@media (max-width: 520px) {
+  .concept-track .concept-card { flex-basis: min(300px, calc(100vw - 48px)); width: min(300px, calc(100vw - 48px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concept-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s8) var(--s6); }
+}
 .concept-row { scrollbar-width: none; -ms-overflow-style: none; }
 .concept-row::-webkit-scrollbar { display: none; height: 0; width: 0; }
 /* always a horizontal ribbon - works for any number of concepts */
@@ -1407,7 +1417,7 @@ html[lang="en"] .cc-title { font-style: italic; }
    CASE STUDY PAGE
    ============================================================ */
 :root { --case-accent: var(--accent); }
-.case-back { margin-left: auto; color: var(--muted); text-decoration: none; transition: color .2s; }
+.case-back { grid-column: 2 / -1; margin-left: auto; color: var(--muted); text-decoration: none; transition: color .2s; }
 .case-back:hover { color: var(--text); }
 .case-hero { padding: calc(var(--s24) + 40px) 0 var(--s16); position: relative; }
 .case-hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--case-accent) 22%, transparent), transparent 60%); pointer-events: none; z-index: -1; }

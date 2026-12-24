@@ -83,6 +83,8 @@ const T = {
     'st.price':'20 000','st.cur':'₽','st.badge':'НАВСЕГДА','wg.price':'7 000','wg.cur':'₽/мес',
     'ct.ph.name':'Имя','ct.ph.contact':'@username или +7...','ct.ph.brief':'Например: сайт для студии маникюра + виджет записи','ct.ph.email':'',
     'ex.real':'★ КЛИЕНТСКИЙ ПРОЕКТ','ex.openSite':'Открыть сайт ↗','ex.openSiteLink':'Открыть сайт →',
+    'ex.8.name':'Норма','ex.8.cat':'ЮРИДИЧЕСКОЕ ОБРАЗОВАНИЕ · ОНЛАЙН-ШКОЛА','ex.8.desc':'Шесть курсов для юристов. Можно отобрать программы по опыту и специализации, посмотреть работы, которые предстоит выполнить, и записаться на ближайший поток.',
+    'ex.8.t1':'Каталог курсов','ex.8.t2':'Расписание','ex.8.t3':'Запись',
     'ex.0.cat':'B2B · ГРЯЗЕЗАЩИТНЫЕ ПОКРЫТИЯ','ex.0.desc':'Боевой сайт для производителя грязезащитных покрытий: износостойкие ковры и алюминиевые решётки для бизнес-центров. Строгий B2B-дизайн, каталог, галерея, калькулятор расчёта и заявки прямо в мессенджеры (WhatsApp, Telegram).','ex.0.t1':'Каталог','ex.0.t2':'Калькулятор','ex.0.t3':'Заявки в мессенджеры',
     'ex.av.cat':'СТРОИТЕЛЬСТВО · ГОТОВЫЕ ДОМА','ex.av.desc':'Боевой сайт застройщика готовых домов под ключ в Ленинградской области. «Белый чертёж»: реальные фото построенных домов, планировки, оплата через семейную ипотеку и заявки прямо с сайта.','ex.av.t1':'Готовые дома','ex.av.t2':'Планировки','ex.av.t3':'Ипотека',
     'ex.1.cat':'ФИТНЕС-ТРЕНЕР · ЛЕНДИНГ + КВИЗ-ВИДЖЕТ','ex.1.desc':'Тёмный энергичный лендинг под фитнес-эксперта. Крупная типографика, анимации, spotlight за курсором. Виджет-квиз ведёт клиента по вопросам и собирает заявку на тренировку.','ex.1.t2':'Анимации','ex.1.t3':'Квиз-виджет',
@@ -164,6 +166,8 @@ const T = {
     'st.price':'$300','st.cur':'','st.badge':'FOREVER','wg.price':'$99','wg.cur':'/mo',
     'ct.ph.name':'Name','ct.ph.contact':'@username or +1...','ct.ph.brief':'e.g. a site for a nail studio + booking widget','ct.ph.email':'',
     'ex.real':'★ CLIENT PROJECT','ex.openSite':'Open site ↗','ex.openSiteLink':'Open site →',
+    'ex.8.name':'Norma','ex.8.cat':'LEGAL EDUCATION · ONLINE SCHOOL','ex.8.desc':'Six courses for lawyers. Filter by experience and specialty, explore the practical assignments and enrol in an upcoming cohort.',
+    'ex.8.t1':'Course catalogue','ex.8.t2':'Schedule','ex.8.t3':'Enrolment',
     'ex.0.cat':'B2B · DIRT-BARRIER MATTING','ex.0.desc':'A live site for a manufacturer of dirt-barrier matting: wear-resistant carpets and aluminum grates for business centers. Clean B2B design, catalog, gallery, a price calculator and leads straight to messengers (WhatsApp, Telegram).','ex.0.t1':'Catalog','ex.0.t2':'Calculator','ex.0.t3':'Messenger leads',
     'ex.av.cat':'CONSTRUCTION · READY-BUILT HOMES','ex.av.desc':'A live site for a developer of turnkey ready-built homes in the Leningrad region. "White blueprint": real photos of finished houses, floor plans, payment via family mortgage and requests straight from the site.','ex.av.t1':'Ready homes','ex.av.t2':'Floor plans','ex.av.t3':'Mortgage',
     'ex.1.cat':'FITNESS COACH · LANDING + QUIZ WIDGET','ex.1.desc':'A bold dark landing for a fitness expert. Big typography, animations, cursor spotlight. The quiz widget walks the client through questions and collects a booking request.','ex.1.t2':'Animations','ex.1.t3':'Quiz widget',
@@ -576,11 +580,16 @@ document.querySelectorAll('.live-frame').forEach(f => liveObs.observe(f));
   track.className = 'concept-track';
   originals.forEach(c => track.appendChild(c));
   // duplicate the set once for a seamless wrap; clones stay put forever.
-  // `inert` (not aria-hidden) hides them from a11y AND prevents focus — avoids the
-  // "aria-hidden on focused element" warning and any focus-induced scrolling.
+  // Keep the visible copy clickable across the loop seam. Keyboard users
+  // navigate the originals, which are moved back into view on focus.
   originals.forEach(c => {
     const clone = c.cloneNode(true);
-    clone.inert = true;
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    clone.querySelectorAll('a, button, iframe').forEach(el => {
+      el.tabIndex = -1;
+      el.addEventListener('mousedown', e => e.preventDefault());
+    });
     // CRITICAL: strip the scroll-reveal class — the IntersectionObserver only watches the
     // originals, so a cloned `.reveal` would stay opacity:0 forever (invisible clone = "gap").
     clone.classList.remove('reveal');
@@ -615,6 +624,9 @@ document.querySelectorAll('.live-frame').forEach(f => liveObs.observe(f));
   let pos = 0;              // content shifts left as pos grows
   let paused = false, resumeT = null, started = false;
   let rafId = null, lastT = 0;
+  let firstView = 0, hovering = false;
+  row.addEventListener('pointerenter', e => { hovering = e.pointerType === 'mouse'; });
+  row.addEventListener('pointerleave', () => { hovering = false; });
 
   function apply() {
     // modulo wrap — pos is always normalised into [0, oneSet); content is duplicated,
@@ -631,7 +643,11 @@ document.querySelectorAll('.live-frame').forEach(f => liveObs.observe(f));
     if (row.scrollLeft !== 0) row.scrollLeft = 0;
     const r = row.getBoundingClientRect();
     const visible = r.bottom > 0 && r.top < window.innerHeight;
-    if (!paused && visible) { pos += SPEED * dt / 1000; apply(); }
+    if (visible && !firstView) firstView = now;
+    if (!paused && visible && !keyboardFocus && !hovering && now - firstView > 4500) {
+      pos += SPEED * dt / 1000;
+      apply();
+    }
     rafId = requestAnimationFrame(frame);
   }
   function pauseAuto() {
@@ -639,6 +655,21 @@ document.querySelectorAll('.live-frame').forEach(f => liveObs.observe(f));
     if (resumeT) clearTimeout(resumeT);
     resumeT = setTimeout(() => { paused = false; }, RESUME_MS);
   }
+
+  let keyboardFocus = false;
+  row.addEventListener('focusin', e => {
+    const card = e.target.closest('.concept-card');
+    if (!originals.includes(card) || !e.target.matches(':focus-visible')) return;
+    keyboardFocus = true;
+    row.scrollLeft = 0;
+    const box = card.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    if (box.left < bounds.left || box.right > bounds.right) {
+      pos = card.offsetLeft - originals[0].offsetLeft;
+      apply();
+    }
+  });
+  row.addEventListener('focusout', () => { keyboardFocus = false; });
 
   // ----- drag (mouse + touch) — transform only, iframes untouched -----
   let dragging = false, sx = 0, sp = 0, moved = false;
@@ -664,7 +695,7 @@ document.querySelectorAll('.live-frame').forEach(f => liveObs.observe(f));
     if (moved && e && e.pointerId !== undefined) { try { row.releasePointerCapture(e.pointerId); } catch (_) {} }
   }
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => row.addEventListener(ev, end));
-  row.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  row.addEventListener('click', (e) => { if (moved && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
   row.addEventListener('touchstart', pauseAuto, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
 
