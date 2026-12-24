@@ -2,6 +2,28 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "nexus-web-vertux-20261224",
+      "date": "2026-12-24",
+      "versions": {},
+      "label": "Nexus Web",
+      "title": {
+        "ru": "Обновлённый сайт студии и страницы продуктов",
+        "en": "New studio website and product pages"
+      },
+      "changes": [
+        {
+          "type": "changed",
+          "ru": "Внизу страниц Nexus, Invest и Pastry теперь появляется название раздела из частиц. Если в системе включено уменьшение движения, надпись остаётся неподвижной.",
+          "en": "Nexus, Invest and Pastry pages now end with a particle wordmark for each product. It stays still when reduced motion is enabled."
+        },
+        {
+          "type": "added",
+          "ru": "На сайте студии Vertux можно полистать проекты, сравнить схему с готовым сайтом и посмотреть три примера диалога с AI-виджетом.",
+          "en": "On the Vertux studio site you can browse projects, compare a wireframe with the finished site and try three example conversations with an AI widget."
+        }
+      ]
+    },
+    {
       "id": "nexus-web-subscriptions-20261218",
       "date": "2026-12-18",
       "versions": {},

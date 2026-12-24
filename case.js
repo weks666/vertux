@@ -1,239 +1,310 @@
-// ===== CASE STUDY DATA (RU) =====
-// "Полёт мысли" по каждому проекту: зачем такой дизайн, логика блоков, решения.
-const CASES = {
+// Each decision pairs a visible design choice with the visitor's task.
+const cases = {
   norma: {
-    name: 'Норма',
-    tag: 'юридическое образование · онлайн-школа',
-    badge: 'концепт',
-    url: 'demo/norma/',
-    live: true,
-    accent: '#AEFF38',
-    lead: 'Как помочь юристу выбрать курс за один визит? Для вымышленной школы «Норма» мы придумали шесть программ и показали, чему студент научится, кто проверит его работу и сколько времени займёт обучение.',
-    decisions: [
-      { h: 'Показать людей, которые ведут занятия', p: 'На первом экране встречает преподаватель. Крупный заголовок сразу называет аудиторию, а яркая зелёная кнопка ведёт к программам. Тот же акцент помогает находить следующие действия на всей странице.' },
-      { h: 'Начать выбор с задачи или опыта', p: 'Юристу с конкретным запросом удобно сразу перейти к арбитражу или договорному праву. Тем, кто ещё выбирает специализацию, мы дали фильтр по уровню подготовки. На карточках сразу видны срок, цена и дата старта.' },
-      { h: 'Дать заглянуть в программу', p: 'Внутри курса можно раскрыть модули и посмотреть, какие документы предстоит подготовить. Из профиля преподавателя легко перейти к его курсу, а из расписания открыть тот же разбор программы.' },
-      { h: 'Сохранить выбор при записи', p: 'Когда студент переходит к заявке, выбранный курс уже указан. Для тех, кому нужен совет, есть отдельная форма консультации. Обе формы проверяют ввод и показывают подтверждение прямо в браузере.' },
-    ],
-    stack: ['React', 'TypeScript', 'Каталог с фильтрами', 'Расписание', 'Запись на курс'],
-    result: 'В демо можно пройти весь путь от выбора направления до подтверждения заявки со смартфона или компьютера. Контактные данные остаются во вкладке. Отправка и оплата отключены.',
+    name: 'Норма', nameEn: 'Norma', url: 'demo/norma/', accent: '#AEFF38',
+    image: 'assets/shot-norma.webp', width: 1440, height: 900,
+    ru: {
+      lead: 'Как помочь юристу выбрать курс за один визит? Для вымышленной школы «Норма» мы придумали шесть программ и показали, чему студент научится, кто проверит его работу и сколько времени займёт обучение.',
+      choices: [
+        ['Показать людей, которые ведут занятия', 'На первом экране встречает преподаватель. Крупный заголовок сразу называет аудиторию, а яркая зелёная кнопка ведёт к программам. Тот же акцент помогает находить следующие действия на всей странице.'],
+        ['Начать выбор с задачи или опыта', 'Юристу с конкретным запросом удобно сразу перейти к арбитражу или договорному праву. Тем, кто ещё выбирает специализацию, мы дали фильтр по уровню подготовки. На карточках сразу видны срок, цена и дата старта.'],
+        ['Дать заглянуть в программу', 'Внутри курса можно раскрыть модули и посмотреть, какие документы предстоит подготовить. Из профиля преподавателя легко перейти к его курсу, а из расписания открыть тот же разбор программы.'],
+        ['Сохранить выбор при записи', 'Когда студент переходит к заявке, выбранный курс уже указан. Для тех, кому нужен совет, есть отдельная форма консультации. Обе формы проверяют ввод и показывают подтверждение прямо в браузере.'],
+      ],
+      stack: ['React', 'TypeScript', 'Каталог с фильтрами', 'Расписание', 'Запись на курс'],
+      result: 'В демо можно пройти весь путь от выбора направления до подтверждения заявки со смартфона или компьютера. Контактные данные остаются во вкладке. Отправка и оплата отключены.',
+    },
+    en: {
+      lead: 'How can a lawyer choose a course in a single visit? We created six courses for Norma, a fictional law school, and showed what students learn, who reviews their work and how much time to set aside.',
+      choices: [
+        ['Meet the teachers', 'A teacher welcomes visitors on the first screen. The headline tells readers who the school is for. Bright green highlights the link to the courses and the next steps throughout the site.'],
+        ['Choose by subject or experience', 'Lawyers can go straight to arbitration or contract law, or filter by level. Each card lists the duration, price and start date.'],
+        ['Explore the syllabus', 'Students can open modules and preview practical assignments. Teacher profiles and the schedule lead to the same course details.'],
+        ['Keep the selected course', 'The enrolment form remembers the course. A separate form lets visitors request advice. Both forms validate entries and show confirmation in the browser.']
+      ],
+      stack: ['React', 'TypeScript', 'Course filters', 'Schedule', 'Enrolment'],
+      result: 'The demo covers the journey from course selection to confirmation on a phone or computer. Contact details stay in the browser tab. Submissions and payments are disabled.'
+    }
   },
   kovrocity: {
-    name: 'КовроСити',
-    tag: 'B2B · грязезащитные покрытия',
-    badge: 'клиентский проект',
-    url: 'http://www.kovrocity.ru',
-    live: true,
-    accent: '#2E7D5B',
-    lead: 'Производитель грязезащитных ковров и алюминиевых решёток для бизнес-центров. Задача — сайт, который вызывает доверие у закупщиков и юрлиц и доводит до заявки в мессенджер, а не просто «висит каталогом».',
-    decisions: [
-      { h: 'Строгий B2B, а не «маркетплейс»', p: 'Аудитория — снабженцы и управляющие объектами. Им важна не «вау-анимация», а ощущение, что компания серьёзная и не пропадёт. Поэтому сдержанная сетка, спокойные цвета, акцент на фактах: износостойкость, классы, сроки службы.' },
-      { h: 'Калькулятор как главный конверсионный блок', p: 'B2B-клиент хочет понимать порядок цены до разговора. Калькулятор расчёта по площади снимает первый барьер и сам подводит к заявке — человек уже посчитал, ему проще оставить контакт.' },
-      { h: 'Заявки сразу в мессенджеры', p: 'Закупщики живут в WhatsApp и Telegram, а не в почте. Поэтому формы ведут не в «ящик, который проверяют раз в день», а прямо в мессенджер менеджера — ответ за минуты, пока интерес горячий.' },
-      { h: 'Каталог по зонам входа', p: 'Структура повторяет то, как клиент думает: улица → тамбур → холл. Это не просто список товаров, а помощь в подборе — что куда стелить. Так сайт работает как консультант.' },
-    ],
-    stack: ['Каталог', 'Калькулятор', 'Заявки в мессенджеры', 'B2B-дизайн'],
-    result: 'Сайт работает как менеджер первого касания: объясняет, считает и доводит до заявки в мессенджер.',
+    name: 'КовроСити', url: 'https://www.kovrocity.ru/', accent: '#2E7D5B', client: true,
+    ru: {
+      lead: 'Производитель грязезащитных покрытий работает с бизнес-центрами. Мы помогли закупщикам подобрать покрытие для входной группы и рассчитать стоимость до разговора с менеджером.',
+      stack: ['B2B', 'Каталог', 'Калькулятор', 'Мессенджеры'],
+      choices: [
+        ['Характеристики на виду', 'Вынесли на страницу данные об износостойкости и применении покрытий. Сдержанная палитра и ровная сетка помогают сравнивать позиции.'],
+        ['Подбор по месту установки', 'Организовали каталог по пути посетителя здания. Для улицы, тамбура и холла нужны разные покрытия.'],
+        ['Расчёт по площади', 'В калькуляторе можно ввести параметры помещения и получить ориентир по стоимости. Так проще согласовать предварительный бюджет.'],
+        ['Связь с менеджером', 'Рядом с расчётом разместили переход в мессенджеры, чтобы закупщик мог уточнить условия и передать размеры.']
+      ],
+      result: 'В одном месте можно выбрать покрытие, оценить расходы и перейти к обсуждению поставки.'
+    },
+    en: {
+      lead: 'A commercial flooring manufacturer needed to help purchasing teams select entrance mats and estimate the cost before speaking to sales.',
+      stack: ['B2B', 'Catalogue', 'Calculator', 'Messaging'],
+      choices: [
+        ['Specifications at a glance', 'A restrained palette and a clear grid help buyers compare wear ratings and suitable applications.'],
+        ['Selection by location', 'We organised the catalogue around three areas with different requirements, from the pavement through the entrance to the lobby.'],
+        ['Estimates by area', 'Buyers enter dimensions to get a preliminary estimate for budget approval.'],
+        ['Direct enquiries', 'Messaging links next to the estimate let buyers share measurements and ask a manager about delivery.']
+      ],
+      result: 'Buyers can choose a covering, estimate the cost and discuss supply from a single website.'
+    }
   },
   'sk-avangard': {
-    name: 'СК Авангард',
-    tag: 'застройщик · готовые дома под ключ',
-    badge: 'клиентский проект',
-    url: 'https://sk-avangard-spb.com',
-    live: true,
-    accent: '#2F55D4',
-    lead: 'Реальный застройщик готовых домов под ключ в Ленинградской области. Задача — снять недоверие к «покупке дома по рендерам»: показать, что дома уже построены и в них можно заезжать, и довести до заявки через семейную ипотеку.',
-    decisions: [
-      { h: '«Белый чертёж» — доверие через реальность', p: 'Главная боль покупателя загородного дома — «а построят ли и будет ли как на картинке». Поэтому чистый инженерный стиль (белый чертёж, точные линии) и упор на факты: реальные фото построенных домов, а не 3D-рендеры. Сайт говорит «дома уже стоят» ещё до текста.' },
-      { h: 'Два понятных пути: готовый или на заказ', p: 'Аудитория делится надвое — кто хочет въехать в готовое, и кто хочет такой же дом на своём участке. Структура прямо разводит эти сценарии («Дома» / «На участке» / «На заказ»), чтобы каждый сразу шёл по своей ветке, а не терялся.' },
-      { h: 'Семейная ипотека как ключевой аргумент', p: 'Для семьи с детьми загородный дом реален именно через льготную ипотеку. Поэтому это не мелкая сноска, а вынесенный на первый экран аргумент — он превращает «дорого» в «посильно» и снимает главный стоп-фактор.' },
-      { h: 'Реальные планировки и фото каждого дома', p: 'Покупают не «дом вообще», а конкретный дом с конкретной планировкой. По каждому объекту — настоящие фото снаружи и внутри, план этажа, площадь. Это закрывает возражения без единого звонка и готовит человека к заявке.' },
-    ],
-    stack: ['Готовые дома', 'Планировки', 'Семейная ипотека', 'Заявки с сайта'],
-    result: 'Боевой сайт застройщика, который доказывает реальность домов фотографиями и планами и доводит семью до заявки через ипотеку.',
+    name: 'СК Авангард', url: 'https://sk-avangard-spb.com', accent: '#2F55D4', client: true,
+    ru: {
+      lead: 'Застройщик продаёт готовые дома в Ленинградской области. На сайте мы показали, как выглядят построенные объекты и что входит в стоимость каждого дома.',
+      stack: ['Готовые дома', 'Планировки', 'Семейная ипотека', 'Заявки с сайта'],
+      choices: [
+        ['Фотография на первом экране', 'Начали с вида на построенный дом. Белый фон и тонкие линии в остальных разделах напоминают архитектурный чертёж.'],
+        ['Два пути к дому', 'Разделили предложения для тех, кто выбирает готовый дом, и тех, кто планирует строительство на своём участке.'],
+        ['Планировка рядом с фотографиями', 'Покупатель может сопоставить комнаты на плане со снимками и представить, как разместится семья.'],
+        ['Условия покупки', 'Собрали сведения о семейной ипотеке и добавили возможность задать вопрос по выбранному объекту.']
+      ],
+      result: 'Семья может сравнить дома по фотографиям и планировкам, изучить условия покупки и связаться с застройщиком.'
+    },
+    en: {
+      lead: 'This developer sells move-in ready homes in the Leningrad region. We built a site showing completed properties and what each price includes.',
+      stack: ['Completed homes', 'Floor plans', 'Family mortgages', 'Enquiries'],
+      choices: [
+        ['A completed home in view', 'A large photo opens the page. White space and fine lines further down recall an architectural drawing.'],
+        ['Two paths', 'We separated move-in ready homes from construction on land the buyer already owns.'],
+        ['Plans alongside photos', 'Buyers can match the rooms in the plan to the photographs and picture how their family would use the space.'],
+        ['Financing options', 'Family mortgage information sits alongside a way to ask about a specific home.']
+      ],
+      result: 'Families can compare plans and photos, explore financing and contact the developer.'
+    }
   },
   vforma: {
-    name: 'V/FORMA',
-    tag: 'фитнес-тренер · лендинг + квиз-виджет',
-    badge: 'концепт',
-    url: 'https://vladimir-fitness-nine.vercel.app',
-    live: true,
-    accent: '#C6FF3A',
-    lead: 'Концепт лендинга под персонального фитнес-тренера. Цель — продать не «абонемент», а личную трансформацию, и собрать заявку на первую тренировку.',
-    decisions: [
-      { h: 'Тёмная тема + энергия', p: 'Фитнес — про драйв и характер. Тёмный фон с кислотным акцентом и крупной типографикой передаёт энергию ещё до прочтения текста. Это эмоция, а эмоция в этой нише продаёт.' },
-      { h: 'Spotlight за курсором', p: 'Световое пятно, следящее за курсором, делает страницу «живой» и удерживает внимание. Мелкая деталь, но она подсознательно говорит: «здесь поработали, это не шаблон».' },
-      { h: 'Квиз вместо формы', p: 'Холодному человеку тяжело сразу оставить телефон. Квиз («цель → опыт → формат») вовлекает по шагам и собирает заявку незаметно — к финалу человек уже инвестировал время и охотнее оставляет контакт.' },
-      { h: 'Кейсы до/после', p: 'В фитнесе доказательство — результат других. Блок трансформаций закрывает главное возражение «а получится ли у меня» наглядно, без слов.' },
-    ],
-    stack: ['Dark UI', 'Анимации', 'Квиз-виджет', 'Кейсы до/после'],
-    result: 'Концепт показывает, как через эмоцию и квиз превращать холодный трафик в заявки на тренировку.',
+    name: 'V/FORMA', url: 'https://vladimir-fitness-nine.vercel.app', accent: '#C6FF3A',
+    ru: {
+      lead: 'Лендинг персонального тренера с коротким опросом перед первой тренировкой.',
+      stack: ['Тёмная тема', 'Анимация', 'Квиз', 'До и после'],
+      choices: [
+        ['Ритм тренировки', 'Крупный набор и контрастный акцент на тёмном фоне задают энергичный ритм.'],
+        ['Свет за курсором', 'Локальная подсветка реагирует на движение мыши, оставляя текст неподвижным.'],
+        ['Примеры прогресса', 'В блоке «До и после» можно сопоставить фотографии и понять, над чем работал тренер.'],
+        ['Знакомство по шагам', 'Сначала уточняем цель, затем опыт и удобный формат. Контакт нужен только в конце.']
+      ],
+      result: 'Вместе с заявкой тренер получает вводные для первой встречи.'
+    },
+    en: {
+      lead: 'A personal trainer’s landing page with a short questionnaire before the first session.',
+      stack: ['Dark UI', 'Motion', 'Quiz', 'Before and after'],
+      choices: [
+        ['A sense of pace', 'Large type and a bright accent on a dark background echo the energy of a workout.'],
+        ['Cursor spotlight', 'A subtle light follows the pointer while the text stays still.'],
+        ['Progress in pictures', 'Before and after photos illustrate the goals of each training programme.'],
+        ['A short introduction', 'The quiz asks about goals, experience and preferred format before requesting contact details.']
+      ],
+      result: 'The enquiry gives the trainer context for the first session.'
+    }
   },
   yadro: {
-    name: 'ЯДРО',
-    tag: 'ресторан · лендинг + букинг-виджет',
-    badge: 'концепт',
-    url: 'https://yadro-restaurant.vercel.app',
-    live: true,
-    accent: '#E0A458',
-    lead: 'Концепт сайта ресторана. Цель — передать атмосферу и аппетит, а не перечислить меню, и собрать бронь стола без звонка.',
-    decisions: [
-      { h: 'Editorial, а не «меню PDF»', p: 'Ресторан продаётся атмосферой. Поэтому спокойная вёрстка как у гастро-журнала, тёплая палитра, много воздуха и крупные фото еды. Дизайн вызывает аппетит — это и есть задача.' },
-      { h: 'Фото как герой', p: 'Текст про «уютную атмосферу» не работает — работает фотография блюда в хорошем свете. Сетка блюд построена так, чтобы фото несли всю эмоциональную нагрузку.' },
-      { h: 'Бронь без звонка', p: 'Многие не любят звонить, чтобы забронировать. Виджет собирает дату, время и число гостей за 20 секунд и отправляет заявку — ресторан не теряет гостя, который не захотел звонить.' },
-      { h: 'Тёплая палитра', p: 'Цвета подобраны под ощущение тёплого вечера: приглушённое золото и глубокие тона. Палитра должна совпадать с тем, что человек почувствует за столом.' },
-    ],
-    stack: ['Editorial', 'Меню с фото', 'Букинг-виджет', 'Тёплая палитра'],
-    result: 'Концепт показывает, как сайт ресторана продаёт атмосферу и собирает брони без единого звонка.',
+    name: 'ЯДРО', url: 'https://yadro-restaurant.vercel.app', accent: '#E0A458',
+    ru: {
+      lead: 'Сайт ресторана, где можно познакомиться с кухней и забронировать стол без звонка.',
+      stack: ['Журнальная вёрстка', 'Фотоменю', 'Бронирование'],
+      choices: [
+        ['Знакомство с кухней', 'В основе страницы журнальная вёрстка с короткими текстами и крупными фотографиями.'],
+        ['Блюда в одной сетке', 'Гость видит подачу нескольких блюд одновременно и может сравнить их на экране телефона.'],
+        ['Тёплые оттенки', 'Палитру страницы выбрали по цветам сервировки и освещения в зале.'],
+        ['Бронь со страницы меню', 'Виджет уточняет дату, время и количество гостей перед отправкой запроса в ресторан.']
+      ],
+      result: 'От просмотра блюд до запроса на бронь можно дойти на одной странице.'
+    },
+    en: {
+      lead: 'A restaurant site where guests can explore the food and request a table without calling.',
+      stack: ['Editorial layout', 'Photo menu', 'Reservations'],
+      choices: [
+        ['An introduction to the kitchen', 'The editorial layout combines short passages and generous food photography.'],
+        ['A grid of dishes', 'Guests can compare the presentation of several dishes even on a phone.'],
+        ['A warm palette', 'Table settings and dining room lighting informed the colours.'],
+        ['Booking from the menu', 'The widget asks for a date, time and party size before sending a request.']
+      ],
+      result: 'Guests can go from browsing dishes to requesting a table on one page.'
+    }
   },
   pulse: {
-    name: 'PULSE',
-    tag: 'SaaS-сервис · EN/RU · чат-виджет',
-    badge: 'концепт',
-    url: 'https://pulse-saas-ivory.vercel.app',
-    live: true,
-    accent: '#7C5CFF',
-    lead: 'Концепт лендинга для SaaS-продукта. Цель — объяснить пользу за 5 секунд, показать продукт в действии и записать в лист ожидания.',
-    decisions: [
-      { h: 'Светлая тема и продукт в центре', p: 'SaaS продаёт ясность. Светлый интерфейс, чистая сетка и живое демо-окно продукта сразу показывают «что это и как выглядит» — без долгих объяснений.' },
-      { h: 'Анимированный фон, который не мешает', p: 'Фон создаёт ощущение технологичности, но приглушён, чтобы не перетягивать внимание с оффера. Анимация — приправа, а не блюдо.' },
-      { h: 'EN/RU в один клик', p: 'У SaaS аудитория часто международная. Переключатель языка встроен в архитектуру с самого начала, а не «прикручен потом» — весь контент через словарь, тексты меняются мгновенно.' },
-      { h: 'Чат-виджет в лист ожидания', p: 'До запуска главная конверсия — собрать ранних пользователей. Чат-виджет квалифицирует и записывает в waitlist, попутно собирая, кому и зачем продукт нужен.' },
-    ],
-    stack: ['SaaS', 'Анимация', 'EN / RU', 'Чат-виджет'],
-    result: 'Концепт показывает, как лендинг SaaS объясняет продукт за секунды и собирает базу ранних пользователей.',
+    name: 'PULSE', url: 'https://pulse-saas-ivory.vercel.app', accent: '#7C5CFF',
+    ru: {
+      lead: 'Двуязычная страница онлайн-сервиса с демонстрацией интерфейса и записью в лист ожидания.',
+      stack: ['SaaS', 'Анимация', 'RU / EN', 'Чат'],
+      choices: [
+        ['Интерфейс в центре', 'На светлом фоне показываем рабочий экран сервиса, чтобы посетитель сразу увидел основные функции.'],
+        ['Движение на фоне', 'Медленную анимацию вынесли за границы интерфейса, чтобы она не мешала рассматривать детали.'],
+        ['Два языка', 'Переключатель в шапке позволяет прочитать описание на русском или английском языке.'],
+        ['Ранний доступ', 'Чат уточняет задачу посетителя и предлагает записаться в лист ожидания.']
+      ],
+      result: 'Посетитель видит продукт в действии и может оставить запрос на ранний доступ.'
+    },
+    en: {
+      lead: 'A bilingual software landing page with an interface demo and a waitlist.',
+      stack: ['SaaS', 'Motion', 'RU / EN', 'Chat'],
+      choices: [
+        ['The product in focus', 'A working screen on a light background shows visitors the main features.'],
+        ['Background movement', 'Slow motion stays outside the product interface so visitors can study the details.'],
+        ['Two languages', 'A switch in the header changes the copy between Russian and English.'],
+        ['Early access', 'The chat asks about the visitor’s goals and offers a place on the waitlist.']
+      ],
+      result: 'Visitors can explore the product and request early access.'
+    }
   },
   slowpour: {
-    name: 'SLOWPOUR',
-    tag: 'кофейня · лендинг + виджет заказа',
-    badge: 'концепт',
-    url: 'https://slowpour-zeta.vercel.app',
-    live: true,
-    accent: '#C19A6B',
-    lead: 'Концепт сайта для камерной кофейни третьей волны. Цель — передать атмосферу и ритуал медленного заваривания, и принять предзаказ, чтобы кофе ждал клиента к приходу.',
-    decisions: [
-      { h: 'Атмосфера, а не «меню сетью»', p: 'Кофейни третьей волны продают опыт, не просто кофе. Поэтому медленный темп вёрстки, крупные тёплые фото, минимум текста — чтобы посетитель «почувствовал» место ещё до визита.' },
-      { h: 'Тёплая палитра ручной обжарки', p: 'Цвета подобраны под тон обжаренного зерна: глубокий коричневый, кремовый, древесный. Сайт «пахнет» кофе ещё до открытия двери.' },
-      { h: 'Виджет предзаказа', p: 'В кофейне третьей волны заваривание — это 3-5 минут. Виджет принимает заказ заранее и время прихода — клиент не стоит в очереди, бариста готовит к нужной минуте. Выигрывают все.' },
-      { h: 'История и команда — на равных с меню', p: 'Покупают не кофе, а историю бренда. Поэтому блок про обжарщика, происхождение зерна и подход — такой же важный, как меню. Это то, ради чего клиент возвращается.' },
-    ],
-    stack: ['Cozy', 'Тёплая палитра', 'Предзаказ', 'Storytelling'],
-    result: 'Концепт показывает, как сайт кофейни продаёт атмосферу и принимает предзаказы без очереди.',
+    name: 'SLOWPOUR', url: 'https://slowpour-zeta.vercel.app', accent: '#C19A6B',
+    ru: {
+      lead: 'Сайт небольшой кофейни с рассказом о ручном заваривании и предзаказом к выбранному времени.',
+      stack: ['Тёплая палитра', 'Предзаказ', 'История кофейни'],
+      choices: [
+        ['Крупные планы', 'Чередуем фотографии зёрен и приготовления напитка с короткими подписями.'],
+        ['Палитра обжарки', 'Оттенки кофе и молока связывают фотографии, меню и элементы управления.'],
+        ['Люди за стойкой', 'Рядом с меню разместили историю кофейни и знакомство с командой.'],
+        ['Заказ ко времени', 'Посетитель выбирает напиток и указывает, когда заглянет за ним.']
+      ],
+      result: 'Меню подходит и для первого знакомства, и для быстрого заказа по пути на работу.'
+    },
+    en: {
+      lead: 'An independent coffee shop site introducing hand brewing and timed pickup.',
+      stack: ['Warm colours', 'Pre-orders', 'Shop story'],
+      choices: [
+        ['Close-ups', 'Photos of the beans and brewing process alternate with short captions.'],
+        ['Roast colours', 'Coffee and milk tones connect the photography, menu and controls.'],
+        ['Behind the counter', 'The shop’s story and team sit alongside the menu.'],
+        ['Timed pickup', 'Customers choose a drink and a pickup time.']
+      ],
+      result: 'The menu works for a first visit and for a quick order on the way to work.'
+    }
   },
   'stroy-master': {
-    name: 'STROY-MASTER',
-    tag: 'B2B · капремонт + калькулятор',
-    badge: 'концепт',
-    url: 'https://stroy-master-kohl.vercel.app',
-    live: true,
-    accent: '#FF6A13',
-    lead: 'Концепт сайта компании капитального ремонта для бизнес-объектов. Цель — выглядеть надёжно для закупщика и довести до заявки через калькулятор сметы прямо на сайте.',
-    decisions: [
-      { h: 'Blueprint Steel — палитра под доверие', p: 'B2B-аудитория (управляющие, главные инженеры) — не любители «креатива». Глубокий стальной синий и инженерный оранжевый акцент говорят: «мы серьёзные, не подведём». Это первое впечатление, которое решает.' },
-      { h: 'Калькулятор сметы как главная конверсия', p: 'Заказчик капремонта хочет порядок цены до звонка. Калькулятор по площади и объёму работ снимает первый барьер и сам подводит к заявке — человек уже видел число, ему проще оставить контакт.' },
-      { h: 'Сильные офферы под бизнес-боли', p: 'Не «качественно и в срок» (это все обещают), а конкретно: «не остановим производство», «работы в нерабочие часы», «вывоз мусора в стоимости», «гарантия 3 года». Каждый блок закрывает реальный страх заказчика.' },
-      { h: 'Industrial-эстетика без перегруза', p: 'Намёки на чертежи и инженерный стиль (моноширинный шрифт в деталях, технические линии) усиливают тему. Но без перебора — основной контент остаётся читаемым.' },
-    ],
-    stack: ['B2B', 'Blueprint Steel', 'Калькулятор сметы', 'Industrial'],
-    result: 'Концепт показывает, как B2B-сайт капремонта выглядит надёжно и доводит закупщика до заявки через калькулятор.',
+    name: 'STROY-MASTER', url: 'https://stroy-master-kohl.vercel.app', accent: '#FF6A13',
+    ru: {
+      lead: 'Сайт подрядчика по капитальному ремонту коммерческих помещений с предварительным расчётом сметы.',
+      stack: ['B2B', 'Blueprint Steel', 'Калькулятор сметы'],
+      choices: [
+        ['Структура чертежа', 'Стальная палитра и тонкая сетка помогают отделить виды работ друг от друга.'],
+        ['Условия работы', 'Вынесли на страницу вопросы о сроках и организации ремонта на коммерческом объекте.'],
+        ['Расчёт бюджета', 'Предложили заказчику указать параметры объекта и получить предварительную смету.'],
+        ['Запрос на уточнение', 'Рядом с результатом расчёта можно оставить заявку для обсуждения деталей.']
+      ],
+      result: 'К разговору с подрядчиком у заказчика есть ориентир по стоимости ремонта.'
+    },
+    en: {
+      lead: 'A commercial renovation contractor’s website with a preliminary project estimator.',
+      stack: ['B2B', 'Blueprint Steel', 'Cost estimator'],
+      choices: [
+        ['Drawing grid', 'A steel palette and fine grid separate different types of work.'],
+        ['Site conditions', 'The page addresses scheduling and how to organise work on commercial premises.'],
+        ['Project estimate', 'Customers enter property details to get a preliminary budget.'],
+        ['Follow-up', 'An enquiry action sits beside the estimate for discussing project details.']
+      ],
+      result: 'Customers have a budget range before speaking with the contractor.'
+    }
   },
   'ferro-laser': {
-    name: 'ФЕРРО ЛАЗЕР',
-    tag: 'B2B · лазерная резка + калькулятор',
-    badge: 'концепт',
-    url: 'https://weks666.github.io/ferro-lazer/',
-    live: true,
-    accent: '#ff2b2b',
-    lead: 'Концепт сайта производства лазерной резки, маркировки и сварки металла. Цель — выглядеть технологично и надёжно для B2B-заказчика и довести до заявки через калькулятор стоимости.',
-    decisions: [
-      { h: 'Tech-noir под металл и точность', p: 'Аудитория — инженеры и снабженцы, для них важна точность и технологичность. Тёмная тема, красный акцент, детали в духе ЧПУ (серийные номера, штрих-коды, статусы «готово») сразу говорят: тут работают на оптоволоконном оборудовании, а не «на коленке».' },
-      { h: 'Калькулятор как главная конверсия', p: 'B2B-заказчик хочет порядок цены до звонка. Калькулятор по материалу, толщине и объёму снимает первый барьер и сам подводит к заявке — человек уже видел число, ему проще оставить контакт.' },
-      { h: 'Демо-панель вместо стоковых фото', p: 'Вместо банальных фото станков — интерактивная «панель заказа» с параметрами (сталь 3 мм, рез + S/N, точность ±0,1 мм). Это показывает уровень производства нагляднее, чем любая фотография.' },
-      { h: 'Конкретика услуг, а не «качественно и в срок»', p: 'Лазерная резка, маркировка, аргонодуговая сварка, гибка, металлоконструкции — каждая услуга названа прямо. B2B покупает конкретику: что именно вы умеете и по каким допускам, а не общие обещания.' },
-    ],
-    stack: ['B2B', 'Tech-noir', 'Калькулятор', 'Industrial'],
-    result: 'Концепт показывает, как производство металлообработки выглядит технологично и доводит B2B-заказчика до заявки через калькулятор.',
+    name: 'ФЕРРО ЛАЗЕР', url: 'https://weks666.github.io/ferro-lazer/', accent: '#ff2b2b',
+    ru: {
+      lead: 'Страница производства с расчётом стоимости лазерной резки, маркировки и сварки металла.',
+      stack: ['B2B', 'Tech-noir', 'Калькулятор'],
+      choices: [
+        ['Техническая графика', 'Красный акцент, маркировка и серийные номера отсылают к интерфейсам оборудования.'],
+        ['Услуги по операциям', 'Разделили резку, маркировку и сварку, чтобы заказчик сразу нашёл нужный процесс.'],
+        ['Демонстрация работы', 'На панели показали, как выглядит выбранная операция.'],
+        ['Параметры заказа', 'Для расчёта заказчик задаёт материал, толщину и объём партии.']
+      ],
+      result: 'Заказчик может выбрать тип обработки и оценить стоимость партии до обращения.'
+    },
+    en: {
+      lead: 'A metalworking website with estimates for laser cutting, marking and welding.',
+      stack: ['B2B', 'Tech-noir', 'Cost calculator'],
+      choices: [
+        ['Technical graphics', 'Red accents, labels and serial numbers draw on equipment controls.'],
+        ['Services by process', 'We separated cutting, marking and welding so buyers can go straight to the right operation.'],
+        ['Process demonstration', 'A preview panel illustrates the selected process.'],
+        ['Order parameters', 'The estimate uses material, thickness and batch size.']
+      ],
+      result: 'Buyers can pick a process and estimate the cost of a batch before getting in touch.'
+    }
   },
   muza: {
-    name: 'MUZA',
-    tag: 'салон красоты · лендинг + запись',
-    badge: 'концепт',
-    url: 'https://muza-salon.vercel.app',
-    live: true,
-    accent: '#D4AF37',
-    lead: 'Концепт сайта премиального салона «Муза». Цель — передать уровень салона визуально, продать редкое УТП «в 4 руки» и принять запись на конкретного мастера и время.',
-    decisions: [
-      { h: 'Noir Couture — чёрный с золотом', p: 'Премиум-салон продаётся эстетикой. Глубокий чёрный фон и золотые акценты сразу задают уровень — это не массмаркет, это «вечер для себя». Цвета должны совпадать с тем, что клиентка чувствует в кресле.' },
-      { h: 'УТП «в 4 руки» — центральная история', p: 'Это редкая фишка: два мастера работают одновременно, услуга занимает в 2 раза меньше времени. Не прячем это в списке услуг — выносим в отдельный блок с объяснением и фото процесса. Это то, ради чего клиент выберет нас.' },
-      { h: 'Запись на конкретного мастера', p: 'В премиум-сегменте мастер не взаимозаменяем. Виджет показывает мастеров с фото и стилем, клиентка выбирает «своего» — это снижает порог записи в первый раз и привязывает на повторные.' },
-      { h: 'Типографика как драгоценность', p: 'Заголовки крупные, с разрядкой, как на обложке Vogue. Это шаг в сторону fashion-эстетики — салон становится «местом», а не «услугой».' },
-    ],
-    stack: ['Noir Couture', 'Премиум', '«В 4 руки»', 'Запись на мастера'],
-    result: 'Концепт показывает, как премиум-салон продаёт уровень визуально и закрывает на запись через конкретного мастера.',
-  },
+    name: 'MUZA', url: 'https://muza-salon.vercel.app', accent: '#D4AF37',
+    ru: {
+      lead: 'Страница салона красоты с записью к мастеру и услугой «В четыре руки».',
+      stack: ['Noir Couture', 'В четыре руки', 'Онлайн-запись'],
+      choices: [
+        ['Чёрный и золото', 'На тёмном фоне золотом выделили важные детали и действия.'],
+        ['Два мастера за один визит', 'Отдельно объяснили, какие процедуры можно совместить и как устроен такой визит.'],
+        ['Типографика', 'Крупные заголовки отделяют группы услуг, а спокойный набор помогает читать описания с телефона.'],
+        ['Выбор мастера', 'В виджете можно выбрать специалиста и подходящее время.']
+      ],
+      result: 'Посетитель может спланировать несколько процедур и записаться к выбранному мастеру.'
+    },
+    en: {
+      lead: 'A beauty salon site for booking a specialist or combining treatments in a single visit.',
+      stack: ['Noir Couture', 'Two specialists', 'Online booking'],
+      choices: [
+        ['Black and gold', 'Gold against a dark background highlights key details and actions.'],
+        ['Two specialists, one visit', 'A dedicated section explains which treatments can take place at the same time.'],
+        ['Typography', 'Large headings separate service groups and clear body text keeps descriptions legible on phones.'],
+        ['Choosing a specialist', 'The widget lets customers choose a specialist and a convenient time.']
+      ],
+      result: 'Visitors can plan multiple treatments and book with a specific specialist.'
+    }
+  }
 };
 
-// ===== RENDER =====
-(function renderCase() {
+function renderCase() {
   const id = new URLSearchParams(location.search).get('id');
-  const c = CASES[id];
-  const root = document.getElementById('case');
-  if (!c) {
-    root.innerHTML = '<div class="container"><div class="case-404"><h1>Проект не найден</h1><p>Вернитесь к списку работ.</p><a href="index.html#examples" class="btn btn-primary">← Все работы</a></div></div>';
+  const root = byId('case');
+  if (!Object.hasOwn(cases, id)) {
+    document.title = copy('Проект не найден','Project not found') + ' · Vertux';
+    root.innerHTML = `<div class="container case-404">
+      <h1>${copy('Проект не найден','Project not found')}</h1>
+      <a href="index.html#examples" class="btn btn-primary">${copy('← Все работы','← All work')}</a>
+    </div>`;
     return;
   }
-  document.title = c.name + ' — разбор · Vertux';
-  document.documentElement.style.setProperty('--case-accent', c.accent);
-
-  const decisions = c.decisions.map((d, i) => `
-    <div class="case-step reveal">
-      <div class="case-step-num mono">${String(i + 1).padStart(2, '0')}</div>
-      <div class="case-step-body">
-        <h3>${d.h}</h3>
-        <p>${d.p}</p>
-      </div>
-    </div>`).join('');
-
-  const stack = c.stack.map(s => `<span class="wtag">${s}</span>`).join('');
-  const liveBtn = c.live
-    ? `<a href="${c.url}" target="_blank" rel="noopener" class="btn btn-primary btn-lg magnetic">Открыть ${c.badge === 'концепт' ? 'концепт' : 'сайт'} <span class="arr">↗</span></a>`
-    : '';
-
+  const item = cases[id];
+  const project = item[lang];
+  const name = copy(item.name, item.nameEn || item.name);
+  const kind = item.client ? copy('Клиентский проект','Client project') : copy('Концепт','Concept');
+  const action = item.client ? copy('Открыть сайт','Visit website') : copy('Открыть концепт','Visit concept');
+  const screen = (item.client ? '' : 'shot-') + id;
+  document.title = name + ' · ' + kind + ' · Vertux';
+  document.documentElement.style.setProperty('--case-accent', item.accent);
   root.innerHTML = `
     <section class="case-hero">
-      <div class="container">
-        <div class="case-badge mono">${c.badge}</div>
-        <div class="case-tag mono">${c.tag}</div>
-        <h1 class="case-name">${c.name}</h1>
-        <p class="case-lead">${c.lead}</p>
-        <div class="case-hero-cta">
-          ${liveBtn}
-          <a href="index.html#contact" class="btn btn-ghost btn-lg">Хочу так же →</a>
+      <div class="container case-grid">
+        <div>
+          <p class="eyebrow">${kind}</p>
+          <h1 class="case-name">${name}</h1>
+          <p class="case-lead">${project.lead}</p>
+          <div class="case-stack">${project.stack.map(s => `<span class="wtag">${s}</span>`).join('')}</div>
+          <div class="actions">
+            <a href="${item.url}" target="_blank" rel="noopener" class="btn btn-primary">${action} ↗</a>
+            <a href="index.html#contact" class="line-link">${copy('Обсудить проект','Discuss a project')} →</a>
+          </div>
         </div>
-        <div class="case-stack">${stack}</div>
+        <a class="work-shot" href="${item.url}" target="_blank" rel="noopener">
+          <img src="${item.image || 'assets/' + screen + '.jpg?v=2'}" alt="${name}" width="${item.width || 1280}" height="${item.height || 874}">
+          <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </section>
-
-    <section class="case-body">
-      <div class="container">
-        <div class="case-section-label mono">[ ход мысли ]</div>
-        <h2 class="case-h2">Почему сделано именно так</h2>
-        <div class="case-steps">${decisions}</div>
-
-        <div class="case-result reveal">
-          <div class="case-result-label mono">итог</div>
-          <p>${c.result}</p>
-        </div>
-
-        <div class="case-foot reveal">
-          <h3>Хотите такой же подход к своему проекту?</h3>
-          <a href="index.html#contact" class="btn btn-primary btn-lg magnetic">Обсудить мой проект <span class="arr">→</span></a>
-          <a href="index.html#examples" class="case-back-link mono">← вернуться ко всем работам</a>
-        </div>
+    <section class="case-body container">
+      <h2>${copy('Решения студии','Design decisions')}</h2>
+      <ol class="case-steps">${project.choices.map(([title, text], i) => `
+        <li class="case-step">
+          <span aria-hidden="true">0${i + 1}</span>
+          <div><h3>${title}</h3><p>${text}</p></div>
+        </li>`).join('')}
+      </ol>
+      <p class="case-result">${project.result}</p>
+      <div class="actions">
+        <a href="index.html#contact" class="btn btn-primary">${copy('Обсудить проект','Discuss a project')} ↗</a>
+        <a href="index.html#${item.client ? 'examples' : 'concepts'}" class="line-link">${copy('Все работы','All work')} →</a>
       </div>
     </section>`;
-
-  // reveal on scroll
-  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: 0.15 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-})();
+}
+document.addEventListener('studio-language', renderCase);
+renderCase();

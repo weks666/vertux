@@ -1,779 +1,507 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" id="top">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vertux — сайты и виджеты, которые продают</title>
-<meta name="description" content="Делаю конверсионные сайты и умные виджеты сбора заявок. Сайт - лицо бизнеса, виджет - менеджер 24/7. Примеры, тарифы, бесплатный триал.">
-<link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/site-fonts.css?v=20261116">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Vertux Studio — Website design and AI chat widgets">Веб-студия Vertux — разработка сайтов и AI-виджетов</title>
+<meta name="description" content="Создаём сайты и AI-виджеты для бизнеса. Посмотрите работы студии Vertux, попробуйте виджет в диалоге и узнайте стоимость разработки.">
+<link rel="stylesheet" href="nexus/assets/fonts/rubik.css">
 <link rel="icon" href="favicon.ico?v=1" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="styles.css?v=20261224-norma">
+<link rel="stylesheet" href="styles.css?v=20261224d">
+<link rel="stylesheet" href="studio-story.css?v=1">
+<link rel="stylesheet" href="nexus/assets/brand-footer.css?v=2">
+<script defer src="nexus/assets/brand-footer.js?v=2"></script>
 </head>
-<body>
-
-<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-
-<!-- NAV -->
+<body class="studio">
+<a data-en="Skip to content" href="#main" class="skip">К содержанию</a>
 <header class="nav" id="nav">
-  <a href="#" class="logo"><span class="logo-mark">V</span><span class="logo-name">Vertux</span></a>
-  <nav class="nav-links">
-    <a href="#examples" data-i18n="nav.examples">Примеры</a>
-    <a href="#widget" data-i18n="nav.widget">Виджет</a>
-    <a href="#sites" data-i18n="nav.sites">Сайты</a>
-    <a href="#package" data-i18n="nav.pricing">Тарифы</a>
-  </nav>
-  <div class="nav-right">
-    <button class="lang-toggle" id="langToggle">
-      <span class="lang-ru active">RU</span><span class="lang-sep">/</span><span class="lang-en">EN</span>
-    </button>
-    <a href="https://t.me/VertuxManager" target="_blank" rel="noopener" class="nav-tg" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66a1.5 1.5 0 0 0-1.6-.22L3.4 11.66c-1.1.47-1.05 2.06.08 2.45l4.2 1.45 1.6 5.02c.2.63 1 .82 1.47.35l2.3-2.28 4.15 3.06c.6.44 1.46.12 1.62-.6l3.2-14.4a1.5 1.5 0 0 0-.58-1.5ZM9.7 14.1l8.2-5.3-6.6 6.1c-.2.18-.32.43-.35.7l-.2 2.02-1.05-3.52Z"/></svg></a>
-    <a href="#contact" class="btn btn-primary magnetic" data-magnetic data-i18n="nav.cta">Обсудить проект <span class="arr">→</span></a>
+  <div class="container bar">
+    <a href="#top" class="logo"><img src="brand/vertux-V-icon.png" width="34" height="34" alt="">Vertux</a>
+    <div class="tools">
+      <button id="langToggle" aria-label="Switch to English" type="button"><span class="lang-ru">RU</span><span class="lang-sep">/</span><span class="lang-en">EN</span></button>
+      <a href="https://t.me/VertuxManager" target="_blank" rel="noopener" class="nav-tg" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66a1.5 1.5 0 0 0-1.6-.22L3.4 11.66c-1.1.47-1.05 2.06.08 2.45l4.2 1.45 1.6 5.02c.2.63 1 .82 1.47.35l2.3-2.28 4.15 3.06c.6.44 1.46.12 1.62-.6l3.2-14.4a1.5 1.5 0 0 0-.58-1.5ZM9.7 14.1l8.2-5.3-6.6 6.1c-.2.18-.32.43-.35.7l-.2 2.02-1.05-3.52Z"/></svg></a>
+      <button class="chat-toggle" id="chatToggle" aria-label="Открыть чат" data-label-en="Open chat" aria-expanded="false" aria-controls="chatWindow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button id="menuToggle" type="button" aria-expanded="false" aria-controls="menu"><span data-en="Menu" class="cn-sr">Меню</span><i></i><i></i></button>
+    </div>
+    <nav class="nav-links" id="menu">
+      <a data-en="Work" href="#examples">Работы</a>
+      <a data-en="Web design" href="#sites">Разработка</a>
+      <a data-en="AI widget" href="#widget">AI-виджет</a>
+      <a data-en="Pricing" href="#package">Стоимость</a>
+      <a data-en="FAQ" href="#faq">Вопросы</a>
+      <a data-en="Discuss a project" href="#contact" class="menu-contact">Обсудить проект</a>
+    </nav>
   </div>
 </header>
+<main id="main">
+  <div class="opening">
+    <canvas class="streams" aria-hidden="true"></canvas>
+    <section class="hero container">
+      <div class="hero-copy">
+        <p data-en="Vertux web studio" class="eyebrow">Веб-студия Vertux</p>
+        <h1><span data-en="We build websites">Создаём сайты</span><br><span data-en="and AI widgets" class="accent">и AI‑виджеты</span></h1>
+        <p data-en="We design and launch business websites with chat assistants that answer questions and send enquiries to Telegram." class="lede">Проектируем и запускаем сайты для бизнеса. Подключаем чат, который отвечает на вопросы клиентов и передаёт заявки в Telegram.</p>
+        <div class="actions">
+          <a data-en="Discuss a project ↗" href="#contact" class="btn btn-primary">Обсудить проект ↗</a>
+          <a data-en="See our work ↓" href="#examples" class="line-link">Наши работы ↓</a>
+        </div>
+      </div>
+      <div class="sculpture">
+        <noscript><img src="assets/studio-glass.webp" width="1254" height="1254" alt=""></noscript>
+        <button type="button" id="prism" hidden aria-label="Вращать объёмную букву V" data-label-en="Rotate the 3D letter V">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+      </div>
+    </section>
+  </div>
+  <section class="section container examples" id="examples">
+    <div class="section-top">
+      <h2 data-en="Client projects">Готовые проекты</h2>
+      <a data-en="Browse concepts ↓" href="#concepts" class="line-link">Посмотреть концепты ↓</a>
+    </div>
+    <div class="work-grid">
+      <div class="project-jump" aria-label="Перейти к проекту" data-label-en="Go to project" role="group">
+        <a href="#project-1" aria-label="СК Авангард">01</a>
+        <a href="#project-2" aria-label="КовроСити">02</a>
+      </div>
+      <article class="work project-1" id="project-1">
+        <div class="project-light" aria-hidden="true"></div>
+        <a class="work-shot" href="https://sk-avangard-spb.com" target="_blank" rel="noopener">
+          <img src="assets/sk-avangard.jpg?v=2" alt="СК Авангард" width="1280" height="874">
+          <span aria-hidden="true">↗</span>
+        </a>
+        <div class="work-copy">
+          <div class="work-meta">
+            <span class="folio-no" aria-hidden="true">01</span><h3>СК Авангард</h3><span data-en="Construction">Строительство</span></div>
+          <p data-en="Buyers can compare floor plans, view photos of completed homes and check mortgage options.">Покупатель может выбрать дом по планировке, посмотреть фотографии и узнать об условиях ипотеки.</p>
+          <div class="work-links">
+            <a data-en="Read the case study →" href="case.html?id=sk-avangard" class="line-link">Разбор проекта →</a>
+            <a data-en="Visit site ↗" href="https://sk-avangard-spb.com" class="line-link" target="_blank" rel="noopener">Открыть сайт ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="work project-2" id="project-2">
+        <div class="project-light" aria-hidden="true"></div>
+        <a class="work-shot" href="https://www.kovrocity.ru" target="_blank" rel="noopener">
+          <img src="assets/kovrocity.jpg?v=2" alt="КовроСити" width="1280" height="874">
+          <span aria-hidden="true">↗</span>
+        </a>
+        <div class="work-copy">
+          <div class="work-meta">
+            <span class="folio-no" aria-hidden="true">02</span><h3>КовроСити</h3><span data-en="Manufacturing">Производство</span></div>
+          <p data-en="A product catalogue, a cost calculator and ordering via messenger for a commercial flooring manufacturer.">Для производителя напольных покрытий объединили каталог, расчёт стоимости и заказ в мессенджере.</p>
+          <div class="work-links">
+            <a data-en="Read the case study →" href="case.html?id=kovrocity" class="line-link">Разбор проекта →</a>
+            <a data-en="Visit site ↗" href="https://www.kovrocity.ru" class="line-link" target="_blank" rel="noopener">Открыть сайт ↗</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
-<!-- HERO -->
-<section class="hero">
-  <canvas class="hero-shader" id="heroShader" aria-hidden="true"></canvas>
-  <div class="hero-shader-veil" aria-hidden="true"></div>
-
-  <div class="container hero-inner">
-    <div class="hero-left">
-      <a class="nexus-launch reveal" href="nexus/" target="_blank" rel="noopener noreferrer" aria-label="Открыть презентацию Vertux Nexus">
-        <span class="nexus-launch-status mono" data-i18n="nexus.new">НОВОЕ</span>
-        <span class="nexus-launch-brand">VERTUX <b>NEXUS</b></span>
-        <span class="nexus-launch-divider" aria-hidden="true"></span>
-        <span class="nexus-launch-copy" data-i18n="nexus.hero">Рабочие приложения под процессы бизнеса</span>
-        <span class="nexus-launch-arrow" aria-hidden="true">↗</span>
+  <section class="section concepts" id="concepts">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="concept-title" data-en="Concepts for different industries">Концепты под разные ниши</h2>
+        <p data-en="Select a screenshot to visit the site or a title to learn about the project." class="sec-lede">Нажмите на превью, чтобы открыть сайт, или на название, чтобы узнать о проекте.</p>
+      </div>
+    </div>
+  <div class="concept-row" role="group" aria-labelledby="concept-title">
+    <article class="concept-card">
+      <a class="concept-shot" href="demo/norma/" target="_blank" rel="noopener noreferrer" draggable="false" aria-labelledby="norma-open norma-title">
+        <img src="assets/shot-norma.webp" width="1440" height="900" alt="Норма" loading="lazy" draggable="false">
+        <span id="norma-open" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
       </a>
-      <div class="hero-kicker mono reveal">
-        <span class="pulse-dot"></span> <span data-i18n="hero.kicker">ВЕБ-СТУДИЯ · САЙТ + AI-ВИДЖЕТ ПОД КЛЮЧ</span>
-      </div>
-      <h1 class="hero-title reveal" data-i18n-html="hero.title">
-        Больше клиентов<br>из вашего сайта<br><span class="accent-word">с AI 24/7</span>
-      </h1>
-      <p class="hero-sub reveal" data-i18n="hero.sub">
-        Делаю сайт, который вызывает доверие, и встраиваю AI-менеджера: он отвечает клиентам и ловит заявки круглосуточно — даже пока вы спите. Сайт + виджет под ключ за 3-4 дня.
-      </p>
-      <div class="hero-ctas reveal">
-        <a href="#examples" class="btn btn-primary btn-lg magnetic" data-magnetic data-i18n="hero.cta1">Смотреть работы <span class="arr">→</span></a>
-        <a href="#contact" class="btn btn-ghost btn-lg" data-i18n="hero.cta2">Обсудить мой проект</a>
-      </div>
-    </div>
-
-    <!-- CINEMATIC SCENE: site -> cursor -> widget -> telegram -->
-    <div class="hero-right reveal">
-      <div class="scene" id="scene">
-        <div class="scene-glow" aria-hidden="true"></div>
-
-        <div class="scene-site">
-          <div class="ss-bar"><span class="ss-dot"></span><span class="ss-dot"></span><span class="ss-dot"></span><span class="ss-url mono" data-i18n="hero.siteUrl">your-business.ru</span></div>
-          <div class="ss-body">
-            <div class="ss-nav"><span class="ss-logo"></span><span class="ss-spacer"></span><span class="ss-link"></span><span class="ss-link"></span><span class="ss-pill"></span></div>
-            <div class="ss-hero">
-              <div class="ss-eyebrow"></div>
-              <div class="ss-h1"></div><div class="ss-h1 w70"></div>
-              <div class="ss-text"></div><div class="ss-text w80"></div>
-              <div class="ss-cta"></div>
-            </div>
-            <div class="ss-cards"><span></span><span></span><span></span></div>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="norma-title" data-en="Norma">Норма</h3></summary>
+          <div class="cc-meta mono" data-en="LEGAL EDUCATION · ONLINE SCHOOL">ЮРИДИЧЕСКОЕ ОБРАЗОВАНИЕ · ОНЛАЙН-ШКОЛА</div>
+          <p class="cc-desc" data-en="Six courses for lawyers. Filter by experience and specialty, explore the practical assignments and enrol in an upcoming cohort.">Шесть курсов для юристов. Можно отобрать программы по опыту и специализации, посмотреть работы, которые предстоит выполнить, и записаться на ближайший поток.</p>
+          <div class="cc-tags">
+            <span class="wtag" data-en="Course catalogue">Каталог курсов</span><span class="wtag" data-en="Schedule">Расписание</span><span class="wtag" data-en="Enrolment">Запись</span>
           </div>
-
-          <!-- chat launcher on the site -->
-          <button class="scene-bubble" id="sceneBubble" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </button>
-
-          <!-- chat panel -->
-          <div class="scene-chat" id="sceneChat" aria-hidden="true">
-            <div class="sc-head"><span class="sc-dot"></span><span class="sc-title" data-i18n="hero.demoTitle">Виджет на сайте</span></div>
-            <div class="sc-body" id="sceneBody"></div>
-          </div>
-        </div>
-
-        <!-- fake cursor -->
-        <div class="scene-cursor" id="sceneCursor" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="#fff" stroke="#0A0A0C" stroke-width="1.2"><path d="M4 2l16 7-6.5 2.5L11 18z"/></svg>
-        </div>
-
-        <!-- telegram notification -->
-        <div class="scene-tg" id="sceneTg" aria-hidden="true">
-          <div class="tg-ico">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3 2.8 11.4c-.9.3-.9 1.6 0 1.9l4.6 1.4 1.7 5.3c.2.7 1.1.9 1.6.3l2.5-2.6 4.8 3.5c.6.4 1.4 0 1.5-.7l3-14.6c.2-.9-.7-1.6-1.5-1.3z"/></svg>
-          </div>
-          <div class="tg-txt"><strong>Telegram</strong><span id="tgMsg" data-i18n="hero.tgMsg">Новая заявка с сайта</span></div>
-          <span class="tg-badge">1</span>
-        </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=norma" aria-labelledby="norma-case norma-title"><span id="norma-case" data-en="Case study →">Разбор проекта →</span></a>
       </div>
-      <div class="hero-stats hero-stats-right reveal">
-        <div class="hstat">
-          <span class="hstat-num accent-stat" data-i18n="hero.stat1num">≈3 дня</span>
-          <span class="hstat-label mono" data-i18n="hero.stat1">средний срок сдачи проекта</span>
-        </div>
-        <div class="hstat">
-          <span class="hstat-num" data-counter="24" data-suffix="/7">0</span>
-          <span class="hstat-label mono" data-i18n="hero.stat2">заявки без сна и выходных</span>
-        </div>
-        <div class="hstat">
-          <span class="hstat-num" data-i18n="hero.stat3num">7 дней</span>
-          <span class="hstat-label mono" data-i18n="hero.stat3">триал виджета бесплатно</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- MARQUEE -->
-<section class="marquee-sec">
-  <div class="marquee">
-    <div class="marquee-track" id="marqueeTrack"></div>
-  </div>
-</section>
-
-<!-- EXAMPLES (honest: concepts) -->
-<section class="section examples" id="examples">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 01 / <span data-i18n="ex.num">ГОТОВЫЕ ПРОЕКТЫ</span> ]</span>
-      <h2 class="sec-title" data-i18n="ex.title">Готовые проекты</h2>
-      <p class="sec-lede" data-i18n="ex.lede">Боевые сайты для реальных клиентов. Каждый - живой бизнес с заявками. Список пополняется по мере сдачи новых проектов.</p>
-    </div>
-
-    <div class="ready-row">
-      <!-- placeholder: your future project (always first / left) -->
-      <a href="#contact" class="future-card reveal">
-        <div class="future-plus">+</div>
-        <div class="future-title" data-i18n="ex.future.t">Здесь будет ваш проект</div>
-        <div class="future-sub" data-i18n="ex.future.d">Через неделю это место может занять ваш сайт - живой, с заявками и в этой витрине.</div>
-        <div class="future-cta" data-i18n="ex.future.cta">Обсудить мой проект →</div>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://vladimir-fitness-nine.vercel.app" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-1 cn-name-1">
+        <img src="assets/shot-vforma.jpg" alt="V/FORMA" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-1" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
       </a>
-
-      <!-- REAL: KovroСити -->
-      <article class="ready-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">www.kovrocity.ru</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/kovrocity.jpg" alt="КовроСити" loading="lazy">
-            <a href="http://www.kovrocity.ru" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.openSite">Открыть сайт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono"><span class="work-real" data-i18n="ex.real">★ РЕАЛЬНЫЙ ПРОЕКТ</span> · <span data-i18n="ex.0.cat">B2B · ГРЯЗЕЗАЩИТНЫЕ ПОКРЫТИЯ</span></div>
-          <h3 class="cc-title">КовроСити</h3>
-          <p class="cc-desc" data-i18n="ex.0.desc">Боевой сайт для производителя грязезащитных покрытий: износостойкие ковры и алюминиевые решётки для бизнес-центров. Строгий B2B-дизайн, каталог, галерея, калькулятор расчёта и заявки прямо в мессенджеры.</p>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-1">V/FORMA</h3></summary>
+          <div class="cc-meta mono" data-en="FITNESS COACH · LANDING + QUIZ WIDGET">ФИТНЕС-ТРЕНЕР · ЛЕНДИНГ + КВИЗ-ВИДЖЕТ</div>
+          <p class="cc-desc" data-en="A short quiz about goals and experience helps the coach prepare for the first session. A spotlight follows the pointer.">Короткий опрос о целях и опыте помогает тренеру подготовиться к первой встрече. Движение курсора подсвечивает детали страницы.</p>
           <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.0.t1">Каталог</span><span class="wtag" data-i18n="ex.0.t2">Калькулятор</span><span class="wtag" data-i18n="ex.0.t3">Заявки в мессенджеры</span>
+            <span class="wtag">Dark UI</span><span class="wtag" data-en="Animations">Анимации</span><span class="wtag" data-en="Quiz widget">Квиз-виджет</span>
           </div>
-          <a href="http://www.kovrocity.ru" target="_blank" rel="noopener" class="work-link" data-i18n="ex.openSiteLink">Открыть сайт <span class="arr">→</span></a>
-          <a href="case.html?id=kovrocity" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <!-- REAL: СК Авангард -->
-      <article class="ready-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">sk-avangard-spb.com</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/sk-avangard.jpg" alt="СК Авангард" loading="lazy">
-            <a href="https://sk-avangard-spb.com" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.openSite">Открыть сайт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono"><span class="work-real" data-i18n="ex.real">★ РЕАЛЬНЫЙ ПРОЕКТ</span> · <span data-i18n="ex.av.cat">СТРОИТЕЛЬСТВО · ГОТОВЫЕ ДОМА</span></div>
-          <h3 class="cc-title">СК Авангард</h3>
-          <p class="cc-desc" data-i18n="ex.av.desc">Боевой сайт застройщика готовых домов под ключ в Ленинградской области. «Белый чертёж»: реальные фото построенных домов, планировки, оплата через семейную ипотеку и заявки прямо с сайта.</p>
-          <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.av.t1">Готовые дома</span><span class="wtag" data-i18n="ex.av.t2">Планировки</span><span class="wtag" data-i18n="ex.av.t3">Ипотека</span>
-          </div>
-          <a href="https://sk-avangard-spb.com" target="_blank" rel="noopener" class="work-link" data-i18n="ex.openSiteLink">Открыть сайт <span class="arr">→</span></a>
-          <a href="case.html?id=sk-avangard" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-    </div>
-
-    <div class="concepts-hint reveal">
-      <span class="ch-arrow">→</span><span class="mono" data-i18n="ex.more">здесь появляются новые клиентские проекты</span>
-    </div>
-  </div>
-</section>
-
-<!-- CONCEPTS (separate ribbon, live previews) -->
-<section class="section concepts" id="concepts">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 02 / <span data-i18n="cn.num">КОНЦЕПТЫ</span> ]</span>
-      <h2 class="sec-title" data-i18n="cn.title">Концепты под разные ниши</h2>
-      <p class="sec-lede" data-i18n="cn.lede">Витрины под разные ниши, собранные с нуля - чтобы показать стиль и возможности под любой бизнес. Листай ленту, а по клику откроется живой сайт.</p>
-    </div>
-
-    <div class="concept-row">
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">vertux.online/demo/norma/</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-norma.webp" width="1440" height="900" alt="Норма" loading="lazy" draggable="false">
-            <a href="demo/norma/" target="_blank" rel="noopener noreferrer" class="iframe-overlay" aria-labelledby="norma-open norma-title">
-              <span class="open-btn" id="norma-open" data-i18n="ex.open">Открыть концепт ↗</span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.8.cat">ЮРИДИЧЕСКОЕ ОБРАЗОВАНИЕ · ОНЛАЙН-ШКОЛА</div>
-          <h3 class="cc-title" id="norma-title" data-i18n="ex.8.name">Норма</h3>
-          <p class="cc-desc" data-i18n="ex.8.desc">Шесть курсов для юристов. Можно отобрать программы по опыту и специализации, посмотреть работы, которые предстоит выполнить, и записаться на ближайший поток.</p>
-          <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.8.t1">Каталог курсов</span><span class="wtag" data-i18n="ex.8.t2">Расписание</span><span class="wtag" data-i18n="ex.8.t3">Запись</span>
-          </div>
-          <a href="case.html?id=norma" class="cc-case-link" id="norma-case" aria-labelledby="norma-case norma-title" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">v-forma · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-vforma.jpg" alt="V/FORMA" loading="lazy" draggable="false">
-            <a href="https://vladimir-fitness-nine.vercel.app" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.1.cat">ФИТНЕС-ТРЕНЕР · ЛЕНДИНГ + КВИЗ-ВИДЖЕТ</div>
-          <h3 class="cc-title">V/FORMA</h3>
-          <p class="cc-desc" data-i18n="ex.1.desc">Тёмный энергичный лендинг под фитнес-эксперта. Крупная типографика, анимации, spotlight за курсором. Виджет-квиз ведёт клиента по вопросам и собирает заявку на тренировку.</p>
-          <div class="cc-tags">
-            <span class="wtag">Dark UI</span><span class="wtag" data-i18n="ex.1.t2">Анимации</span><span class="wtag" data-i18n="ex.1.t3">Квиз-виджет</span>
-          </div>
-          <a href="case.html?id=vforma" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">yadro · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-yadro.jpg" alt="ЯДРО" loading="lazy" draggable="false">
-            <a href="https://yadro-restaurant.vercel.app" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.2.cat">РЕСТОРАН · ЛЕНДИНГ + БУКИНГ-ВИДЖЕТ</div>
-          <h3 class="cc-title">ЯДРО</h3>
-          <p class="cc-desc" data-i18n="ex.2.desc">Спокойный editorial-сайт для ресторана: тёплая палитра, акцент на еде и атмосфере, сетка блюд с фото. Виджет брони стола собирает дату, время и гостей и отправляет заявку.</p>
-          <div class="cc-tags">
-            <span class="wtag">Editorial</span><span class="wtag" data-i18n="ex.2.t2">Меню с фото</span><span class="wtag" data-i18n="ex.2.t3">Букинг-виджет</span>
-          </div>
-          <a href="case.html?id=yadro" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">pulse · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-pulse.jpg" alt="PULSE" loading="lazy" draggable="false">
-            <a href="https://pulse-saas-ivory.vercel.app" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.3.cat">SAAS-СЕРВИС · EN/RU · ЧАТ-ВИДЖЕТ</div>
-          <h3 class="cc-title">PULSE</h3>
-          <p class="cc-desc" data-i18n="ex.3.desc">Светлый продуктовый лендинг с анимированным фоном и живым интерфейсом-демо. Двуязычность EN/RU в один клик. Чат-виджет квалифицирует и записывает в лист ожидания.</p>
-          <div class="cc-tags">
-            <span class="wtag">SaaS</span><span class="wtag" data-i18n="ex.3.t2">Анимация</span><span class="wtag">EN / RU</span>
-          </div>
-          <a href="case.html?id=pulse" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">slowpour · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-slowpour.jpg" alt="SLOWPOUR" loading="lazy" draggable="false">
-            <a href="https://slowpour-zeta.vercel.app" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.4.cat">КОФЕЙНЯ · ЛЕНДИНГ + ВИДЖЕТ ЗАКАЗА</div>
-          <h3 class="cc-title">SLOWPOUR</h3>
-          <p class="cc-desc" data-i18n="ex.4.desc">Тёплый лендинг для камерной кофейни третьей волны. Акцент на ритуале медленного заваривания, фото зёрен и атмосфера уюта. Виджет принимает предзаказ — кофе ждёт клиента к приходу.</p>
-          <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.4.t1">Cozy</span><span class="wtag" data-i18n="ex.4.t2">Меню</span><span class="wtag" data-i18n="ex.4.t3">Предзаказ</span>
-          </div>
-          <a href="case.html?id=slowpour" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">stroy-master · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-stroy-master.jpg" alt="STROY-MASTER" loading="lazy" draggable="false">
-            <a href="https://stroy-master-kohl.vercel.app" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.5.cat">B2B · КАПРЕМОНТ + КАЛЬКУЛЯТОР</div>
-          <h3 class="cc-title">STROY-MASTER</h3>
-          <p class="cc-desc" data-i18n="ex.5.desc">B2B-лендинг компании капремонта. Серьёзная стальная палитра (Blueprint Steel), сильные офферы под бизнес-заказчика. Калькулятор сметы считает стоимость прямо на сайте и доводит до заявки.</p>
-          <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.5.t1">B2B</span><span class="wtag" data-i18n="ex.5.t2">Калькулятор сметы</span><span class="wtag" data-i18n="ex.5.t3">Industrial</span>
-          </div>
-          <a href="case.html?id=stroy-master" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">muza · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-muza.jpg" alt="MUZA" loading="lazy" draggable="false">
-            <a href="https://muza-salon.vercel.app" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.6.cat">САЛОН КРАСОТЫ · ЛЕНДИНГ + ЗАПИСЬ</div>
-          <h3 class="cc-title">MUZA</h3>
-          <p class="cc-desc" data-i18n="ex.6.desc">Премиальный лендинг для салона «Муза». Палитра Noir Couture (чёрный с золотом), редкое УТП — обслуживание «в 4 руки». Виджет берёт запись на конкретного мастера и время.</p>
-          <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.6.t1">Noir Couture</span><span class="wtag" data-i18n="ex.6.t2">Премиум</span><span class="wtag" data-i18n="ex.6.t3">Запись</span>
-          </div>
-          <a href="case.html?id=muza" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-
-      <article class="concept-card reveal">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
-            <span class="browser-url mono">ферро-лазер · концепт</span>
-          </div>
-          <div class="iframe-wrap shot-wrap">
-            <img src="assets/shot-ferro-laser.jpg" alt="ФЕРРО ЛАЗЕР" loading="lazy" draggable="false">
-            <a href="https://weks666.github.io/ferro-lazer/" target="_blank" rel="noopener" class="iframe-overlay">
-              <span class="open-btn" data-i18n="ex.open">Открыть концепт <span class="arr">↗</span></span>
-            </a>
-          </div>
-        </div>
-        <div class="cc-body">
-          <div class="cc-meta mono" data-i18n="ex.7.cat">B2B · ЛАЗЕРНАЯ РЕЗКА + КАЛЬКУЛЯТОР</div>
-          <h3 class="cc-title">ФЕРРО ЛАЗЕР</h3>
-          <p class="cc-desc" data-i18n="ex.7.desc">B2B-лендинг производства лазерной резки, маркировки и сварки металла. Тёмная тема с красным акцентом и техно-эстетикой (серийники, штрих-коды). Калькулятор считает стоимость по материалу и задаче и доводит до заявки.</p>
-          <div class="cc-tags">
-            <span class="wtag" data-i18n="ex.7.t1">B2B</span><span class="wtag" data-i18n="ex.7.t2">Калькулятор</span><span class="wtag" data-i18n="ex.7.t3">Tech-noir</span>
-          </div>
-          <a href="case.html?id=ferro-laser" class="cc-case-link" data-i18n="ex.case">Разбор проекта →</a>
-        </div>
-      </article>
-    </div>
-
-    <div class="concepts-hint reveal">
-      <span class="ch-arrow">→</span><span class="mono" data-i18n="cn.hint">листай вбок · концептов будет больше</span>
-    </div>
-  </div>
-</section>
-
-<!-- WIDGET DEMO -->
-<section class="section widget-demo" id="widget">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 03 / <span data-i18n="wd.num">ВИДЖЕТ</span> ]</span>
-      <h2 class="sec-title" data-i18n="wd.title">Потрогай виджет вживую</h2>
-      <p class="sec-lede" data-i18n="wd.lede">Виджет работает в двух режимах: чёткий квиз с кнопками или живой AI-диалог словами. Переключай и пройди сам - именно так это будет у твоих клиентов.</p>
-    </div>
-
-    <div class="demo-wrap reveal">
-      <div class="demo-left">
-        <!-- ai capabilities (single live chat) -->
-        <div class="demo-panel">
-          <div class="dl-label mono" data-i18n="wd.aiLabel">AI-виджет умеет:</div>
-          <div class="cap-list">
-            <div class="cap"><span class="cap-ico">✦</span><div><strong data-i18n="wd.cap1t">Отвечать на любые вопросы</strong><span data-i18n="wd.cap1d">знает всё о товарах, ценах, условиях - как живой менеджер</span></div></div>
-            <div class="cap"><span class="cap-ico">✦</span><div><strong data-i18n="wd.cap2t">Подбирать и советовать</strong><span data-i18n="wd.cap2d">помогает выбрать продукт под задачу клиента</span></div></div>
-            <div class="cap"><span class="cap-ico">✦</span><div><strong data-i18n="wd.cap3t">Собирать заявку по ходу</strong><span data-i18n="wd.cap3d">общается и незаметно квалифицирует лид</span></div></div>
-          </div>
-          <div class="ai-note mono" data-i18n="wd.aiNote">Это реальный бот - отвечает живой моделью под базу знаний студии. Попробуй спросить про цены или сроки.</div>
-        </div>
-
-        <div class="demo-note">
-          <div class="dn-row"><span class="dn-check">✓</span> <span data-i18n="wd.note1">Лид падает в Telegram через секунду</span></div>
-          <div class="dn-row"><span class="dn-check">✓</span> <span data-i18n="wd.note2">Сценарий и стиль настраиваются под тебя</span></div>
-          <div class="dn-row"><span class="dn-check">✓</span> <span data-i18n="wd.note3">Открой консоль (F12) - увидишь собранные данные</span></div>
-        </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=vforma" aria-labelledby="cn-case-1 cn-name-1"><span id="cn-case-1" data-en="Case study →">Разбор проекта →</span></a>
       </div>
-
-      <div class="demo-right">
-        <div class="demo-phone">
-          <div class="dp-chat-header">
-            <span class="dp-dot"></span>
-            <span class="dp-title" id="demoTitle">Vertux · бот</span>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://yadro-restaurant.vercel.app" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-2 cn-name-2">
+        <img src="assets/shot-yadro.jpg" alt="ЯДРО" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-2" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
+      </a>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-2">ЯДРО</h3></summary>
+          <div class="cc-meta mono" data-en="RESTAURANT · LANDING + BOOKING WIDGET">РЕСТОРАН · ЛЕНДИНГ + БУКИНГ-ВИДЖЕТ</div>
+          <p class="cc-desc" data-en="A photo menu with table reservations. Guests choose a date, time and party size without calling.">Меню с крупными фотографиями и бронированием без звонка. Гость выбирает дату, время и число мест.</p>
+          <div class="cc-tags">
+            <span class="wtag">Editorial</span><span class="wtag" data-en="Photo menu">Меню с фото</span><span class="wtag" data-en="Booking widget">Букинг-виджет</span>
           </div>
-          <div class="dp-body" id="demoBody"></div>
-          <form class="dp-input" id="demoForm" style="display:none;">
-            <input type="text" id="demoInput" placeholder="Сообщение..." autocomplete="off">
-            <button type="submit" class="dp-send">→</button>
+        </details>
+        <a class="cc-case-link" href="case.html?id=yadro" aria-labelledby="cn-case-2 cn-name-2"><span id="cn-case-2" data-en="Case study →">Разбор проекта →</span></a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://pulse-saas-ivory.vercel.app" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-3 cn-name-3">
+        <img src="assets/shot-pulse.jpg" alt="PULSE" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-3" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
+      </a>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-3">PULSE</h3></summary>
+          <div class="cc-meta mono" data-en="SAAS PRODUCT · EN/RU · CHAT WIDGET">SAAS-СЕРВИС · EN/RU · ЧАТ-ВИДЖЕТ</div>
+          <p class="cc-desc" data-en="A product demo gives visitors a feel for the service. The chat asks what they need and offers a spot on the waitlist.">На первом экране можно посмотреть, как устроен сервис. Чат уточняет задачу пользователя и предлагает записаться в лист ожидания.</p>
+          <div class="cc-tags">
+            <span class="wtag">SaaS</span><span class="wtag" data-en="Animation">Анимация</span><span class="wtag">EN / RU</span>
+          </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=pulse" aria-labelledby="cn-case-3 cn-name-3"><span id="cn-case-3" data-en="Case study →">Разбор проекта →</span></a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://slowpour-zeta.vercel.app" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-4 cn-name-4">
+        <img src="assets/shot-slowpour.jpg" alt="SLOWPOUR" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-4" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
+      </a>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-4">SLOWPOUR</h3></summary>
+          <div class="cc-meta mono" data-en="COFFEE SHOP · LANDING + ORDER WIDGET">КОФЕЙНЯ · ЛЕНДИНГ + ВИДЖЕТ ЗАКАЗА</div>
+          <p class="cc-desc" data-en="Meet the people behind the coffee, explore hand brewing and pre-order a drink for pickup.">Кофейня знакомит с командой и ручным завариванием. Посетитель может выбрать напиток и оформить предзаказ к нужному времени.</p>
+          <div class="cc-tags">
+            <span class="wtag" data-en="Cozy">Cozy</span><span class="wtag" data-en="Menu">Меню</span><span class="wtag" data-en="Pre-order">Предзаказ</span>
+          </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=slowpour" aria-labelledby="cn-case-4 cn-name-4"><span id="cn-case-4" data-en="Case study →">Разбор проекта →</span></a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://stroy-master-kohl.vercel.app" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-5 cn-name-5">
+        <img src="assets/shot-stroy-master.jpg" alt="STROY-MASTER" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-5" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
+      </a>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-5">STROY-MASTER</h3></summary>
+          <div class="cc-meta mono" data-en="B2B · CAPITAL REPAIR + ESTIMATOR">B2B · КАПРЕМОНТ + КАЛЬКУЛЯТОР</div>
+          <p class="cc-desc" data-en="A commercial renovation site where customers enter project details for an estimate and can discuss it with the contractor.">Сайт подрядчика по капитальному ремонту. Заказчик указывает параметры объекта, получает предварительную смету и может обсудить её с подрядчиком.</p>
+          <div class="cc-tags">
+            <span class="wtag" data-en="B2B">B2B</span><span class="wtag" data-en="Cost estimator">Калькулятор сметы</span><span class="wtag" data-en="Industrial">Industrial</span>
+          </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=stroy-master" aria-labelledby="cn-case-5 cn-name-5"><span id="cn-case-5" data-en="Case study →">Разбор проекта →</span></a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://muza-salon.vercel.app" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-6 cn-name-6">
+        <img src="assets/shot-muza.jpg" alt="MUZA" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-6" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
+      </a>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-6">MUZA</h3></summary>
+          <div class="cc-meta mono" data-en="BEAUTY SALON · LANDING + BOOKING">САЛОН КРАСОТЫ · ЛЕНДИНГ + ЗАПИСЬ</div>
+          <p class="cc-desc" data-en="The salon shows which treatments can be combined in a single visit. Customers can choose a specialist and a time.">Салон показывает, какие процедуры можно совместить за один визит. В виджете клиент выбирает мастера и удобное время.</p>
+          <div class="cc-tags">
+            <span class="wtag" data-en="Noir Couture">Noir Couture</span><span class="wtag" data-en="Premium">Премиум</span><span class="wtag" data-en="Booking">Запись</span>
+          </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=muza" aria-labelledby="cn-case-6 cn-name-6"><span id="cn-case-6" data-en="Case study →">Разбор проекта →</span></a>
+      </div>
+    </article>
+    <article class="concept-card">
+      <a class="concept-shot" href="https://weks666.github.io/ferro-lazer/" target="_blank" rel="noopener" draggable="false" aria-labelledby="cn-open-7 cn-name-7">
+        <img src="assets/shot-ferro-laser.jpg" alt="ФЕРРО ЛАЗЕР" width="1280" height="874" loading="lazy" draggable="false">
+        <span id="cn-open-7" class="cn-sr" data-en="Open concept ↗">Открыть концепт ↗</span>
+      </a>
+      <div class="concept-caption">
+        <details name="concept-info">
+          <summary><h3 id="cn-name-7">ФЕРРО ЛАЗЕР</h3></summary>
+          <div class="cc-meta mono" data-en="B2B · LASER CUTTING + ESTIMATOR">B2B · ЛАЗЕРНАЯ РЕЗКА + КАЛЬКУЛЯТОР</div>
+          <p class="cc-desc" data-en="A metalworking site for laser cutting, marking and welding. The estimator uses material, thickness and batch size.">Сайт производства лазерной резки, маркировки и сварки металла. Калькулятор учитывает материал, его толщину и размер партии.</p>
+          <div class="cc-tags">
+            <span class="wtag" data-en="B2B">B2B</span><span class="wtag" data-en="Estimator">Калькулятор</span><span class="wtag" data-en="Tech-noir">Tech-noir</span>
+          </div>
+        </details>
+        <a class="cc-case-link" href="case.html?id=ferro-laser" aria-labelledby="cn-case-7 cn-name-7"><span id="cn-case-7" data-en="Case study →">Разбор проекта →</span></a>
+      </div>
+    </article>
+  </div>
+  <div class="container concept-controls">
+    <span class="mono" data-en="Drag the gallery or choose a site">Перетащите ленту или выберите сайт</span>
+    <button type="button" data-step="-1"><span aria-hidden="true">←</span><span class="cn-sr" data-en="Previous concept">Предыдущий концепт</span></button>
+    <button type="button" data-play aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 3h3v12H4zm7 0h3v12h-3z"/><path d="M5 2 16 9 5 16Z"/></svg><span class="cn-sr" data-en="Pause autoplay">Пауза автопрокрутки</span></button>
+    <button type="button" data-step="1"><span aria-hidden="true">→</span><span class="cn-sr" data-en="Next concept">Следующий концепт</span></button>
+  </div>
+</section>
+
+  <section id="transform" class="build-story">
+    <span id="sites"></span>
+    <div class="container build-stage" id="design-stage">
+      <div class="build-copy">
+        <p data-en="Web design" class="eyebrow">Разработка сайта</p>
+        <h2 data-en="From wireframe to website">От схемы до сайта</h2>
+        <div class="phase-list" role="group" aria-label="Этапы разработки" data-label-en="Design stages">
+          <button type="button" data-phase="0"><b>01</b><span data-en="Plan the page">Собираем схему</span></button>
+          <p data-en="For SK Avangard, we put the house first and link straight to the catalogue.">Сначала показываем дом. Рядом с заголовком оставляем прямой переход к каталогу домов.</p>
+          <button type="button" data-phase="1"><b>02</b><span data-en="Set the visual style">Оформляем экран</span></button>
+          <p data-en="We bring in a photo of a finished home and pick a contrasting colour for the main action.">Добавляем фото готового дома СК Авангард. Выделяем основную кнопку контрастным цветом.</p>
+          <button type="button" data-phase="2" aria-pressed="true"><b>03</b><span data-en="Compare the result">Сравниваем результат</span></button>
+          <p data-en="Drag the handle to see what changed between the wireframe and the finished page.">Передвиньте разделитель и сравните схему с готовой страницей.</p>
+        </div>
+        <a data-en="Read the case study →" href="case.html?id=sk-avangard" class="line-link">Разбор проекта →</a>
+      </div>
+      <figure class="comparison">
+        <div class="browser-chrome"><i></i>sk-avangard-spb.com <a href="https://sk-avangard-spb.com" target="_blank" rel="noopener" aria-label="Открыть СК Авангард" data-label-en="Open SK Avangard">↗</a></div>
+        <div class="compare-art">
+          <img src="assets/sk-avangard.jpg" alt="СК Авангард" width="1280" height="874" loading="lazy">
+          <img src="assets/avangard-wireframe.svg" alt="" width="1280" height="874" loading="lazy">
+          <input type="range" id="compare" min="0" max="100" value="46" aria-label="Доля схемы на изображении" data-label-en="Wireframe percentage">
+          <div class="design-guide" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+            <span data-en="Browse homes">К каталогу</span>
+            <svg viewBox="0 0 26 29"><path d="M2 2 24 16 14 17 9 26Z"/></svg>
+          </div>
+          <span class="divider" aria-hidden="true"><i>↔</i></span>
+        </div>
+        <figcaption><span data-en="Wireframe">Схема</span><span data-en="Finished site">Готовый сайт</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="handover" id="flow" aria-labelledby="handover-title">
+    <div class="container">
+      <h2 id="handover-title"><span data-en="Your visitor finds a home.">Клиент выбрал дом.</span> <span data-en="What if they have questions?">А если остались вопросы?</span></h2>
+    </div>
+    <div class="orbit" aria-hidden="true">
+      <svg viewBox="0 0 96 96" class="orbit-core"><path d="M16 19h21l11 36 12-36h21L60 77H36Z" fill="currentColor"/></svg>
+    </div>
+  </section>
+
+  <section class="widget-demo" id="widget">
+    <div class="section container">
+      <div class="demo-copy">
+        <p data-en="Interactive demo" class="eyebrow">Интерактивное демо</p>
+        <h2 data-en="Ask the AI assistant">Спросите AI‑ассистента</h2>
+        <p data-en="See how a chat works on a builder’s website, or ask us about a Vertux project.">Посмотрите, как чат работает на примере строительной компании, или задайте свой вопрос студии Vertux.</p>
+        <a data-en="Discuss a widget ↗" href="#contact" class="line-link" data-service="Виджет">Обсудить виджет ↗</a>
+      </div>
+      <div class="demo-station">
+        <div class="demo-switch" role="group" aria-label="Режим чата" data-label-en="Chat mode">
+          <button type="button" aria-pressed="false" data-en="Example conversation" aria-controls="sample">Пример диалога</button>
+          <button type="button" aria-pressed="true" data-en="Ask Vertux" aria-controls="demoPanel">Спросить Vertux</button>
+        </div>
+        <div id="sample" hidden>
+          <div class="sample-top">
+            <span data-en="Home builder">Строительная компания</span>
+            <button type="button" id="replay-sample" aria-label="Повторить диалог" data-label-en="Replay example">↻</button>
+          </div>
+          <div class="transcript"></div>
+          <div class="sample-result" hidden>
+            <svg class="map-result" aria-hidden="true" viewBox="0 0 90 64">
+              <path d="M1 1h88v62H1Z M1 29h11m8 0h16m8 0h20m8 0h17M28 1v28M55 1v28M35 63V45m0-7V29M1 45h10m9 0h15m24-16v20m0 9v5M35 49h24"/>
+              <path d="M5 5h11v18H5ZM32 5h11v18H32ZM59 5h24v15H59Z M64 53v6h21V37h-6v16Z" opacity=".56"/>
+            </svg>
+            <svg class="estimate-result" aria-hidden="true" viewBox="0 0 90 64">
+              <path d="M16 61V3h58v58Z M26 16h37M26 26h22m9 0h6M26 35h22m9 0h6M26 49h19m6 0h12"/>
+            </svg>
+            <svg class="visit-result" aria-hidden="true" viewBox="0 0 90 64">
+              <path d="M14 60V9h62v51Z M14 22h62M28 2v14M62 2v14M34 40l8 8 15-16"/>
+            </svg>
+            <div><strong></strong><span></span></div>
+          </div>
+          <div class="sample-options">
+            <button data-en="Floor plans" type="button">Планировки</button>
+            <button data-en="Cost estimate" type="button">Смета</button>
+            <button data-en="Site visit" type="button">Просмотр дома</button>
+          </div>
+        </div>
+        <div class="conversation" id="demoPanel">
+          <div class="chat-header"><img src="brand/vertux-V-icon.png" alt="" width="34" height="34">
+            <div>Vertux<small data-en="Studio AI assistant" id="demoTitle">AI-ассистент студии</small></div>
+          </div>
+          <div class="chat-body" id="demoBody" role="log" aria-live="polite">
+            <p data-en="Hello! We can help with website pricing or adding a widget. What would you like to know?" class="msg bot">Здравствуйте! Подскажем, сколько стоит сайт и как подключить виджет. Что вас интересует?</p>
+          </div>
+          <div class="suggestions">
+            <button data-en="How much is a website?" type="button">Сколько стоит сайт?</button>
+            <button data-en="Can I try the widget?" type="button">Как попробовать виджет?</button>
+          </div>
+          <form id="demoForm" class="chat-input-form">
+            <input type="text" id="demoInput" aria-label="Сообщение" data-label-en="Message" placeholder="Напишите сообщение…" data-ph-en="Type a message…" autocomplete="off" maxlength="1000" required>
+            <button aria-label="Отправить" data-label-en="Send" type="submit">↑</button>
           </form>
+          <p class="chat-legal"><span data-en="By sending a message, you give">Отправляя сообщение, вы даёте</span> <a data-en="consent to the processing of personal data" href="/nexus/consent.html" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>. <span data-en="Keep passwords and payment details private.">Не указывайте пароли и платёжные данные.</span></p>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="demo-cta-wrap reveal">
-      <p class="demo-cta-note" data-i18n="wd.ctaNote">Хочешь такой виджет на свой сайт?</p>
-      <a href="#package" class="btn btn-primary btn-lg magnetic" data-magnetic data-i18n="wd.cta">Хочу виджет - узнать цену <span class="arr">→</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- BEFORE / AFTER -->
-<section class="section ba-sec" id="transform">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 04 / <span data-i18n="ba.num">БЫЛО / СТАЛО</span> ]</span>
-      <h2 class="sec-title" data-i18n="ba.title">Старый сайт против нового</h2>
-      <p class="sec-lede" data-i18n="ba.lede">Потяни ползунок. Слева - типовой сайт «как у всех»: системный шрифт, ноль воздуха, ничего не цепляет. Справа - то, что делаю я.</p>
-    </div>
-
-    <div class="ba-wrap reveal" id="baWrap">
-
-      <!-- NEW (full, behind) - premium Pulse-style with clickable widget -->
-      <div class="ba-pane ba-pane-new">
-        <div class="ba-mock mock-new">
-          <span class="ba-tag ba-tag-new" data-i18n="ba.new">СТАЛО</span>
-          <div class="mn2-glow" aria-hidden="true"></div>
-          <nav class="mn2-nav">
-            <span class="mn2-logo">Aura<b>.</b></span>
-            <div class="mn2-links"><span>Продукт</span><span>Возможности</span><span>Тарифы</span><span>Кейсы</span></div>
-            <span class="mn2-cta" data-i18n="ba.new.cta">Получить доступ</span>
-          </nav>
-          <div class="mn2-hero">
-            <div class="mn2-copy">
-              <div class="mn2-eyebrow"><span class="mn2-eb-dot"></span><span data-i18n="ba.new.eyebrow">AI-ПЛАТФОРМА · 2026</span></div>
-              <h3 data-i18n-html="ba.new.h">Аналитика, которая<br>работает <span class="mn-ac">за вас</span></h3>
-              <p data-i18n="ba.new.p">Подключите данные за минуту и получайте готовые решения. AI находит точки роста, пока вы заняты делом.</p>
-              <div class="mn2-btns">
-                <span class="mn2-btn" data-i18n="ba.new.btn">Начать бесплатно →</span>
-                <span class="mn2-btn2" data-i18n="ba.new.btn2">Смотреть демо</span>
-              </div>
-              <div class="mn2-logos"><span>NOVA</span><span>BYTE</span><span>FLUX</span><span>VERA</span></div>
-            </div>
-            <div class="mn2-app" aria-hidden="true">
-              <div class="mn2-app-head"><span class="mn2-d"></span><span class="mn2-d"></span><span class="mn2-d"></span><em>dashboard</em></div>
-              <div class="mn2-app-body">
-                <div class="mn2-kpi">
-                  <span class="mn2-kpi-l">Выручка за месяц</span>
-                  <span class="mn2-kpi-v">₽1 248 900</span>
-                  <span class="mn2-kpi-up">▲ 47% к прошлому месяцу</span>
-                </div>
-                <div class="mn2-chart"><i style="--h:38%"></i><i style="--h:60%"></i><i style="--h:46%"></i><i style="--h:78%"></i><i style="--h:56%"></i><i style="--h:90%"></i><i style="--h:68%"></i></div>
-                <div class="mn2-tiles">
-                  <div class="mn2-tile"><b>2 480</b><span>лидов</span></div>
-                  <div class="mn2-tile"><b>18%</b><span>конверсия</span></div>
-                  <div class="mn2-tile"><b>4.9</b><span>оценка</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mn2-notif"><span class="mn2-notif-dot"></span><span data-i18n="ba.new.live">+3 заявки сегодня</span></div>
-          <!-- clickable widget -->
-          <button class="mn-bubble" id="mnBubble" type="button" aria-label="chat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </button>
-          <div class="mn-chat" id="mnChat">
-            <div class="mn-chat-head"><span class="mn-chat-dot"></span><span data-i18n="ba.new.chatTitle">Аура · бот</span></div>
-            <div class="mn-chat-body" id="mnChatBody"></div>
-          </div>
+  <section class="section services" id="package" aria-labelledby="services-title">
+    <div class="container">
+      <div class="deck-head">
+        <h2 id="services-title" data-en="Services and pricing">Услуги и цены</h2>
+        <div class="deck-nav">
+          <button type="button" data-shift="-1" aria-label="Предыдущая услуга" data-label-en="Previous service">←</button>
+          <span class="deck-count" aria-live="polite" aria-atomic="true"><b>01</b> / 03</span>
+          <button type="button" data-shift="1" aria-label="Следующая услуга" data-label-en="Next service">→</button>
         </div>
       </div>
-
-      <!-- OLD (clipped, on top) - dated, populated -->
-      <div class="ba-pane ba-pane-old" id="baOld">
-        <div class="ba-mock mock-old">
-          <span class="ba-tag ba-tag-old" data-i18n="ba.old">БЫЛО</span>
-          <div class="mo-top"><span data-i18n="ba.old.phone">☎ 8 (495) 123-45-67</span><span data-i18n="ba.old.hours">Пн-Пт 9:00-18:00</span><span class="mo-cart" data-i18n="ba.old.cart">Личный кабинет</span></div>
-          <div class="mo-nav">
-            <span class="mo-logo" data-i18n="ba.old.logo">ООО «Аура»</span>
-            <span class="mo-sp"></span>
-            <span class="mo-link" data-i18n="ba.old.n1">Главная</span><span class="mo-link" data-i18n="ba.old.n2">О компании</span><span class="mo-link" data-i18n="ba.old.n3">Услуги</span><span class="mo-link" data-i18n="ba.old.n4">Отчёты</span><span class="mo-link" data-i18n="ba.old.n5">Новости</span><span class="mo-link" data-i18n="ba.old.n6">Контакты</span>
-          </div>
-          <div class="mo-body">
-            <div class="mo-main">
-              <h3 data-i18n="ba.old.h">Добро пожаловать на сайт компании «Аура»!</h3>
-              <p data-i18n="ba.old.p1">Наша компания более 15 лет занимается анализом данных и подготовкой отчётности для бизнеса. Предлагаем широкий спектр аналитических услуг по доступным ценам для юридических лиц.</p>
-              <ul class="mo-list">
-                <li data-i18n="ba.old.l1">Сбор и обработка статистики</li>
-                <li data-i18n="ba.old.l2">Готовые отчёты в Excel по запросу</li>
-                <li data-i18n="ba.old.l3">Консультации специалиста по телефону</li>
-              </ul>
-              <span class="mo-btn" data-i18n="ba.old.btn">Подробнее »</span>
-              <div class="mo-img" data-i18n="ba.old.img">[ график ]</div>
-            </div>
-            <div class="mo-side">
-              <div class="mo-box"><div class="mo-box-h" data-i18n="ba.old.news">Новости</div><p data-i18n="ba.old.news1">01.03 - Обновление прайс-листа на услуги</p><p data-i18n="ba.old.news2">15.02 - Изменение графика работы отдела</p></div>
-              <div class="mo-box mo-counter"><span data-i18n="ba.old.online">Посетителей онлайн: 3</span><br><span data-i18n="ba.old.counter">Всего визитов: 14 285</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="ba-handle" id="baHandle"><div class="ba-knob">⇆</div></div>
-    </div>
-
-    <div class="ba-hint reveal"><span class="mono" data-i18n="ba.hint">↔ потяни ползунок, чтобы сравнить</span></div>
-  </div>
-</section>
-
-<!-- VALUE: why a site + why a widget (merged) -->
-<section class="section value-sec value-merged" id="sites">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 05 / <span data-i18n="val.num">ЗАЧЕМ</span> ]</span>
-      <h2 class="sec-title" data-i18n="val.title">Сайт приводит — виджет не упускает</h2>
-      <p class="sec-lede" data-i18n="val.lede">Две части одной системы: сайт создаёт доверие и приводит людей, а виджет ловит заявку и не даёт клиенту уйти.</p>
-    </div>
-
-    <div class="value-duo reveal">
-      <div class="value-col">
-        <span class="vcol-tag mono" data-i18n="st.cardLabel">САЙТ</span>
-        <h3 class="vcol-title" data-i18n="st.title">Сайт - это лицо бизнеса</h3>
-        <p class="vcol-lede" data-i18n="st.lede">Хороший сайт говорит за тебя ещё до первого слова: видно, что компании можно доверять, что она живая и растёт. Это выход в онлайн, охват и масштаб, которого не даёт ни визитка, ни один аккаунт в соцсетях.</p>
-        <div class="value-points">
-          <div class="vp"><div class="vp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.5 6.5L21 9l-5 4 1.5 7L12 16l-5.5 4L8 13 3 9l6.5-.5z"/></svg></div><div><strong data-i18n="st.p1t">Доверие с первого взгляда</strong><span data-i18n="st.p1d">дорогой сайт = серьёзная компания</span></div></div>
-          <div class="vp"><div class="vp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><div><strong data-i18n="st.p2t">Онлайн и масштаб</strong><span data-i18n="st.p2d">тебя находят и днём, и ночью</span></div></div>
-          <div class="vp"><div class="vp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg></div><div><strong data-i18n="st.p3t">Ведёт к заявке</strong><span data-i18n="st.p3d">структура работает на результат, не просто красиво</span></div></div>
-        </div>
-      </div>
-
-      <div class="value-col">
-        <span class="vcol-tag mono vcol-tag-accent" data-i18n="wg.cardLabel">ВИДЖЕТ</span>
-        <h3 class="vcol-title" data-i18n="wg.title">Виджет - менеджер 24/7</h3>
-        <p class="vcol-lede" data-i18n="wg.lede">Виджет встречает клиента, отвечает на вопросы и собирает заявку в любое время - даже ночью и в выходные. Один менеджер стоит от 30 000 ₽ в месяц и устаёт. Виджет работает без перерыва и стоит в разы дешевле.</p>
-        <div class="value-points">
-          <div class="vp"><div class="vp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><strong data-i18n="wg.p1t">Работает 24/7</strong><span data-i18n="wg.p1d">не спит, не болеет, не уходит в отпуск</span></div></div>
-          <div class="vp"><div class="vp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><strong data-i18n="wg.p2t">Экономит на зарплате</strong><span data-i18n="wg.p2d">7 000 ₽/мес вместо 30 000 ₽ за менеджера</span></div></div>
-          <div class="vp"><div class="vp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div><div><strong data-i18n="wg.p3t">Не теряет клиентов</strong><span data-i18n="wg.p3d">ловит заявку в момент интереса</span></div></div>
-        </div>
+      <div class="deck">
+        <article class="service-card combined" data-offset="0" aria-labelledby="service-0">
+          <img width="800" height="800" alt="" loading="lazy" draggable="false" src="assets/service-combo.webp">
+          <h3 id="service-0" data-en="Website & AI widget">Сайт и AI‑виджет</h3>
+          <p data-en="A website with an assistant that answers questions and sends enquiries to Telegram.">Запустим сайт с чатом, который отвечает на вопросы и передаёт заявки в Telegram.</p>
+          <strong data-en="From ₽20,000">от 20 000 ₽</strong>
+          <small data-en="Plus a widget from ₽7,000/mo. Try the first seven days free.">+ виджет от 7 000 ₽/мес. Первые семь дней работы виджета бесплатно.</small>
+          <a href="#contact" data-service="Сайт и виджет" class="btn" draggable="false" data-en="Discuss a project ↗">Обсудить проект ↗</a>
+          <button type="button" class="choose-service" aria-labelledby="service-0"><span data-en="See details ↗">Подробнее ↗</span></button>
+        </article>
+        <article class="service-card assistant" data-offset="1" aria-labelledby="service-1">
+          <img width="800" height="800" alt="" loading="lazy" draggable="false" src="assets/service-chat.webp">
+          <h3 id="service-1" data-en="AI chat widget">AI‑виджет</h3>
+          <p data-en="Add a chat to your site with answers based on your content. Try it free for seven days.">Подключим чат к вашему сайту. Настроим ответы по вашим материалам и дадим семь дней на пробу.</p>
+          <strong data-en="₽5,000 + ₽7,000/mo">5 000 ₽ + 7 000 ₽/мес</strong>
+          <small data-en="With your API keys. Managed service with tokens and support is ₽7,000 + ₽15,000/mo.">На ваших ключах. Под ключ с токенами и поддержкой — 7 000 ₽ + 15 000 ₽/мес.</small>
+          <a href="#contact" data-service="Виджет" class="btn" draggable="false" data-en="Discuss a widget ↗">Обсудить виджет ↗</a>
+          <button type="button" class="choose-service" aria-labelledby="service-1"><span data-en="See details ↗">Подробнее ↗</span></button>
+        </article>
+        <article class="service-card website" data-offset="-1" aria-labelledby="service-2">
+          <img width="800" height="800" alt="" loading="lazy" draggable="false" src="assets/service-studio.webp">
+          <h3 id="service-2" data-en="Website design">Разработка сайта</h3>
+          <p data-en="From the first wireframe to launch, we design and build for desktop and mobile.">Спроектируем структуру, подготовим дизайн и запустим сайт для компьютеров и телефонов.</p>
+          <strong data-en="From ₽20,000">от 20 000 ₽</strong>
+          <small data-en="One-time fee. Optional Cloudflare hosting, monitoring and edits for ₽5,000/mo.">Разовая оплата. Хостинг через Cloudflare, мониторинг и правки по желанию за 5 000 ₽/мес.</small>
+          <a href="#contact" data-service="Сайт" class="btn" draggable="false" data-en="Discuss a website ↗">Обсудить сайт ↗</a>
+          <button type="button" class="choose-service" aria-labelledby="service-2"><span data-en="See details ↗">Подробнее ↗</span></button>
+        </article>
       </div>
     </div>
+  </section>
 
-    <div class="value-merged-cta reveal">
-      <a href="#package" class="btn btn-primary btn-lg magnetic" data-magnetic data-i18n="val.cta">Смотреть тарифы <span class="arr">→</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- PACKAGE / PRICING (main offer) -->
-<section class="section package-sec" id="package">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 06 / <span data-i18n="pk.num">ПАКЕТ</span> ]</span>
-      <h2 class="sec-title" data-i18n="pk.title">Лучшее решение - пакетом</h2>
-      <p class="sec-lede" data-i18n="pk.lede">Сайт ловит внимание, виджет ловит заявку. Вместе - система, которая приводит клиентов и не теряет их. Выгоднее брать пакетом, но можно и по отдельности.</p>
-    </div>
-
-    <div class="pkg-grid reveal">
-      <!-- highlighted package -->
-      <div class="pkg-card pkg-card-hl">
-        <div class="pkg-badge mono" data-i18n="pk.badge">★ ВЫГОДНО · ПОД КЛЮЧ</div>
-        <div class="pkg-name" data-i18n="pk.name">Сайт + AI-виджет</div>
-        <div class="pkg-desc" data-i18n="pk.desc">Готовая связка под ключ за 3-4 дня</div>
-        <div class="pkg-price">
-          <span class="pkg-pf mono" data-i18n="pk.priceFrom">сайт от</span> <b data-i18n="pk.price1">20 000 ₽</b>
-          <span class="pkg-pf mono" data-i18n="pk.pricePlus">+ виджет от</span> <b data-i18n="pk.price2">7 000 ₽/мес</b>
-        </div>
-        <ul class="pkg-list">
-          <li data-i18n="pk.f1">Индивидуальный сайт под нишу</li>
-          <li data-i18n="pk.f2">AI-виджет ловит заявки 24/7</li>
-          <li data-i18n="pk.f3">Заявки сразу в Telegram</li>
-          <li class="pkg-accent" data-i18n="pk.f4">Первые 7 дней виджета бесплатно</li>
-          <li data-i18n="pk.f5">Запуск под ключ за 3-4 дня</li>
-        </ul>
-        <a href="#contact" class="btn btn-primary btn-full magnetic" data-magnetic data-i18n="pk.cta">Хочу пакет →</a>
+  <section class="questions-page" id="faq">
+    <div class="section container">
+      <div class="faq-intro">
+        <h2 data-en="Common questions">Частые вопросы</h2>
+        <canvas class="faq-symbol" aria-hidden="true"></canvas>
       </div>
-
-      <!-- separate options -->
-      <div class="pkg-side">
-        <div class="pkg-or mono" data-i18n="pk.or">или по отдельности</div>
-        <div class="pkg-card pkg-card-sm">
-          <div class="pkg-name-sm" data-i18n="pk.siteName">Только сайт</div>
-          <div class="pkg-tiers">
-            <div class="pkg-tier">
-              <div class="pt-top"><span class="pt-name" data-i18n="pk.st1name">Без поддержки</span><span class="pt-price" data-i18n="pk.st1price">от 20 000 ₽</span></div>
-              <span class="pt-note" data-i18n="pk.st1note">разово · сайт твой навсегда</span>
-            </div>
-            <div class="pkg-tier pkg-tier-hl">
-              <div class="pt-top"><span class="pt-name" data-i18n="pk.st2name">С поддержкой</span><span class="pt-price" data-i18n="pk.st2price">20 000 ₽ + 5 000 ₽/мес</span></div>
-              <span class="pt-note" data-i18n="pk.st2note">хостинг, правки и мониторинг - на мне</span>
-            </div>
-          </div>
-          <a href="#contact" class="btn btn-ghost btn-full" data-i18n="pk.siteCta">Только сайт</a>
-        </div>
-        <div class="pkg-card pkg-card-sm">
-          <div class="pkg-name-sm" data-i18n="pk.wName">Только виджет</div>
-          <div class="pkg-tiers">
-            <div class="pkg-tier">
-              <div class="pt-top"><span class="pt-name" data-i18n="pk.t1name">Базовый</span><span class="pt-price" data-i18n="pk.t1price">5 000 ₽ + 7 000 ₽/мес</span></div>
-              <span class="pt-note" data-i18n="pk.t1note">токены нейросети - на тебе</span>
-            </div>
-            <div class="pkg-tier pkg-tier-hl">
-              <div class="pt-top"><span class="pt-name" data-i18n="pk.t2name">Под ключ</span><span class="pt-price" data-i18n="pk.t2price">7 000 ₽ + 15 000 ₽/мес</span></div>
-              <span class="pt-note" data-i18n="pk.t2note">токены, хостинг и поддержка - на мне</span>
-            </div>
-          </div>
-          <a href="#contact" class="btn btn-ghost btn-full" data-i18n="pk.wCta">Только виджет</a>
-        </div>
+      <div class="questions">
+        <details name="questions" id="process" open>
+          <summary data-en="How does the project work?">Как строится работа?</summary>
+          <p data-en="We start with a call or messages about your goals and audience. We agree on structure, design and cost, then share a working preview. Once you approve the revisions, we launch.">На встрече или в переписке обсуждаем ваши задачи и аудиторию. Согласуем структуру, дизайн и стоимость. Показываем рабочую версию, вносим правки и после вашего одобрения запускаем сайт.</p>
+        </details>
+        <details name="questions">
+          <summary data-en="How long does it take?">Когда будет готов сайт?</summary>
+          <p data-en="A website or widget typically takes 1–3 days. Together they take 3–4 days. Timing depends on scope and when your content is available.">Обычно на сайт или виджет по отдельности уходит 1–3 дня, на сайт с виджетом — 3–4 дня. Точный срок зависит от объёма работы и готовности материалов.</p>
+        </details>
+        <details name="questions">
+          <summary data-en="Can you add the widget to my existing site?">Можно подключить виджет к существующему сайту?</summary>
+          <p data-en="Yes. We install it free for seven days so you can see the responses and incoming enquiries. We remove it if you decide to stop.">Да, установим виджет на семь дней бесплатно. За это время вы оцените ответы и увидите, как приходят заявки. Если решите не продолжать, уберём виджет.</p>
+        </details>
+        <details name="questions">
+          <summary data-en="What does the subscription cover?">Что входит в подписку?</summary>
+          <p data-en="The ₽7,000 monthly plan covers basic support. You pay for tokens using your own API keys. The ₽15,000 plan covers tokens and full ongoing support.">За 7 000 ₽ в месяц мы поддерживаем виджет, а вы оплачиваете токены по своим ключам. За 15 000 ₽ в месяц берём на себя и эти расходы, и полное сопровождение.</p>
+        </details>
+        <details name="questions">
+          <summary data-en="Who owns the domain and source code?">Кому принадлежат домен и исходники?</summary>
+          <p data-en="We usually register the domain in your name and give you access and source files. Ongoing site support is optional.">Обычно оформляем домен на вас и передаём доступы и исходный код. Если вам нужно сопровождение сайта после запуска, его можно заказать отдельно.</p>
+        </details>
+        <details name="questions">
+          <summary data-en="Do you handle custom projects?">Берётесь за нестандартные проекты?</summary>
+          <p data-en="Yes. Tell us about your shop, multi-page website, integration or animation. We will review the scope and suggest options.">Да. Расскажите, какой магазин, многостраничный сайт, интеграция или анимация вам нужны. Оценим задачу и предложим варианты реализации.</p>
+        </details>
       </div>
     </div>
+  </section>
 
-    <p class="pkg-foot mono" data-i18n="pk.foot">Поддержка и хостинг сайта на мне - опция +5 000 ₽/мес (через Cloudflare).</p>
-  </div>
-</section>
-
-<!-- PROCESS -->
-<section class="section process" id="process">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 07 / <span data-i18n="pr.num">ПРОЦЕСС</span> ]</span>
-      <h2 class="sec-title" data-i18n="pr.title">Работаем напрямую</h2>
-      <p class="sec-lede" data-i18n="pr.lede">Ты общаешься с тем, кто реально делает проект. Без менеджеров-прокладок и испорченного телефона. Разбираю каждую задачу лично.</p>
-    </div>
-    <div class="proc-grid">
-      <div class="proc-step reveal"><div class="proc-num">01</div><h3 data-i18n="pr.s1t">Разбор задачи</h3><p data-i18n="pr.s1d">Созвон или переписка: твой бизнес, цель, клиенты. Подскажу, что реально нужно, а на чём не стоит тратиться.</p></div>
-      <div class="proc-step reveal"><div class="proc-num">02</div><h3 data-i18n="pr.s2t">Направление</h3><p data-i18n="pr.s2d">Покажу варианты стиля. Выбираешь то, что нравится - дальше делаю в этом направлении.</p></div>
-      <div class="proc-step reveal"><div class="proc-num">03</div><h3 data-i18n="pr.s3t">Сборка</h3><p data-i18n="pr.s3d">Делаю и показываю по ходу. Правим вместе, пока не станет так, как нужно.</p></div>
-      <div class="proc-step reveal"><div class="proc-num">04</div><h3 data-i18n="pr.s4t">Запуск</h3><p data-i18n="pr.s4d">Публикую сайт, подключаю виджет и заявки в Telegram. Дальше на связи и помогаю.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="section faq" id="faq">
-  <div class="container faq-container">
-    <div class="sec-head reveal">
-      <span class="mono sec-num">[ 08 / FAQ ]</span>
-      <h2 class="sec-title" data-i18n="faq.title">Частые вопросы</h2>
-    </div>
-    <div class="faq-list">
-      <div class="faq-item"><button class="faq-q"><span data-i18n="faq.q1">Сколько занимает по времени?</span><span class="faq-t">+</span></button><div class="faq-a"><p data-i18n="faq.a1">Сайт и виджет вместе - 3-4 дня. Отдельно сайт или отдельно виджет - 1-2 дня, максимум 3, если проект сложный. Срок зависит от того, как быстро присылаешь материалы, и от объёма проекта.</p></div></div>
-      <div class="faq-item"><button class="faq-q"><span data-i18n="faq.q2">Почему виджет - это подписка?</span><span class="faq-t">+</span></button><div class="faq-a"><p data-i18n="faq.a2">Виджет нужно хостить, обновлять и поддерживать, чтобы он стабильно работал и ловил заявки. Подписка покрывает это и стоит в разы дешевле живого менеджера. Сайт - другая история, он разовый и остаётся твоим.</p></div></div>
-      <div class="faq-item"><button class="faq-q"><span data-i18n="faq.q3">Правда можно протестировать виджет бесплатно?</span><span class="faq-t">+</span></button><div class="faq-a"><p data-i18n="faq.a3">Да. Ставлю виджет на твой сайт на 7 дней. Смотришь, как падают заявки в Telegram. Понравилось - продолжаем по подписке. Нет - снимаю без вопросов.</p></div></div>
-      <div class="faq-item"><button class="faq-q"><span data-i18n="faq.q4">Чем отличается подписка за 7 000 и за 15 000 ₽?</span><span class="faq-t">+</span></button><div class="faq-a"><p data-i18n="faq.a4">За 7 000 ₽/мес виджет работает на твоих ключах: токены нейросети оплачиваешь сам, поддержка базовая. За 15 000 ₽/мес всё под ключ на мне - токены, хостинг, обновления и полная поддержка, тебе вообще ни о чём не думать. Дешевле или без забот - выбираешь сам.</p></div></div>
-      <div class="faq-item"><button class="faq-q"><span data-i18n="faq.q5">А если нужно что-то нестандартное?</span><span class="faq-t">+</span></button><div class="faq-a"><p data-i18n="faq.a5">Напиши - обсудим. Магазин, мультистраничник, интеграции, особая анимация. Разберём задачу лично и посчитаю.</p></div></div>
-      <div class="faq-item"><button class="faq-q"><span data-i18n="faq.q6">Кто владеет сайтом?</span><span class="faq-t">+</span></button><div class="faq-a"><p data-i18n="faq.a6">В большинстве случаев - ты: отдаю доступ, домен и исходники оформляю на тебя. Если хочешь, чтобы сайт вёл и поддерживал я (хостинг через Cloudflare, правки, мониторинг) - это опция за 5 000 ₽/мес.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section class="section contact" id="contact">
-  <canvas class="contact-shader" id="contactShader" aria-hidden="true"></canvas>
-  <div class="contact-veil" aria-hidden="true"></div>
-  <div class="container contact-inner reveal">
-    <span class="mono sec-num">[ 09 / <span data-i18n="ct.num">КОНТАКТ</span> ]</span>
-    <h2 class="contact-title" data-i18n-html="ct.title">Разберём твою задачу<br><span class="accent-word">лично</span></h2>
-    <p class="contact-sub" data-i18n="ct.sub">Опиши в двух словах, что нужно - вернусь с идеей и цифрой в течение дня. Можно просто потыкать виджет внизу справа: он тоже собирает заявки.</p>
-
-    <form class="contact-form" id="contactForm">
-      <div class="cf-row">
-        <div class="cf-field"><label class="mono" data-i18n="ct.name">Как тебя зовут</label><input type="text" name="name" placeholder="Имя" data-i18n-ph="ct.ph.name" required></div>
-        <div class="cf-field"><label class="mono" data-i18n="ct.contact">Telegram или телефон</label><input type="text" name="contact" placeholder="@username или +7..." data-i18n-ph="ct.ph.contact" required></div>
+  <section class="contact" id="contact">
+    <canvas class="silk" aria-hidden="true"></canvas>
+    <div class="section container split">
+      <div>
+        <p data-en="Contact Vertux" class="eyebrow">Связаться со студией</p>
+        <h2><span data-en="Tell us about">Обсудим</span> <span data-en="your project">ваш проект</span></h2>
+        <p data-en="Tell us what you need. We will get in touch within a day to discuss the details and suggest a next step.">Расскажите о задаче. В течение дня мы свяжемся с вами, уточним детали и предложим следующий шаг.</p>
+        <a data-en="Message us on Telegram ↗" href="https://t.me/VertuxManager" class="line-link" target="_blank" rel="noopener">Написать в Telegram ↗</a>
       </div>
-      <div class="cf-field">
-        <label class="mono" data-i18n="ct.need">Что нужно</label>
-        <div class="cf-chips" id="cfChips">
-          <button type="button" class="cf-chip" data-val="Сайт" data-i18n="ct.chip1">Сайт</button>
-          <button type="button" class="cf-chip" data-val="Виджет" data-i18n="ct.chip2">Виджет</button>
-          <button type="button" class="cf-chip" data-val="Сайт и виджет" data-i18n="ct.chip3">Сайт и виджет</button>
-          <button type="button" class="cf-chip" data-val="Пока не знаю" data-i18n="ct.chip4">Пока не знаю</button>
+      <form id="contactForm">
+        <div class="fields">
+          <label><span data-en="Name">Ваше имя</span><input name="name" maxlength="100" autocomplete="name" placeholder="Имя" data-ph-en="Your name" required pattern=".*\S.*"></label>
+          <label><span data-en="Telegram or phone">Telegram или телефон</span><input name="contact" minlength="3" maxlength="120" placeholder="@username / +7…" required pattern="\s*\S.{1,}\S\s*"></label>
         </div>
-        <input type="hidden" name="service" id="cfService">
-      </div>
-      <div class="cf-field"><label class="mono" data-i18n="ct.brief">Пара слов о задаче (опционально)</label><textarea name="brief" rows="3" placeholder="Например: сайт для студии маникюра + виджет записи" data-i18n-ph="ct.ph.brief"></textarea></div>
-      <label class="legal-check"><input type="checkbox" name="inquiryConsent" value="true" required><span>Даю <a href="/nexus/consent.html" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>, в том числе на их передачу в США для обработки заявки, и ознакомлен с <a href="/nexus/privacy.html" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a></span></label><input type="hidden" name="consentVersion" value="studio-inquiry-2026-11-18-r1">
-      <div class="hp-field" aria-hidden="true"><label>Не заполняйте это поле<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <button type="submit" class="btn btn-primary btn-lg btn-full magnetic" data-magnetic data-i18n="ct.send">Отправить заявку <span class="arr">→</span></button>
-      <div class="cf-result" id="cfResult"></div>
-    </form>
-  </div>
-</section>
+        <fieldset id="cfChips">
+          <legend data-en="What do you need?">Что вам нужно?</legend>
+          <label><input type="radio" name="service" value="Сайт" required><span data-en="Website">Сайт</span></label>
+          <label><input type="radio" name="service" value="Виджет" required><span data-en="Widget">Виджет</span></label>
+          <label><input type="radio" name="service" value="Сайт и виджет" required><span data-en="Both">Сайт и виджет</span></label>
+          <label><input type="radio" name="service" value="Пока не знаю" required><span data-en="Not sure yet">Пока не знаю</span></label>
+        </fieldset>
+        <label><span data-en="Project details">О проекте</span> <small><span data-en="optional">необязательно</span></small>
+          <textarea rows="3" name="brief" maxlength="1500" placeholder="Например, нужен сайт с записью на консультацию" data-ph-en="For example, a website for booking consultations"></textarea>
+        </label>
+        <label class="legal-check">
+          <input type="checkbox" name="inquiryConsent" value="true" required>
+          <span><span data-en="I give">Даю</span> <a data-en="consent to the processing of personal data" href="/nexus/consent.html" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a> <span data-en="and have read the">и подтверждаю ознакомление с</span> <a data-en="privacy policy" href="/nexus/privacy.html" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>.</span>
+        </label>
+        <input type="hidden" name="consentVersion" value="studio-inquiry-2026-11-18-r1">
+        <div class="hp-field" aria-hidden="true"><label>Не заполняйте это поле<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button data-en="Send enquiry ↗" type="submit" class="btn btn-primary">Отправить заявку ↗</button>
+        <p id="cfResult" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
 
-<!-- FOOTER -->
-<footer class="footer">
+<footer class="footer" data-brand="studio">
   <div class="container footer-grid">
     <div class="foot-brand">
-      <div class="logo logo-foot"><span class="logo-mark">V</span><span class="logo-name">Vertux</span></div>
-      <p class="foot-tag" data-i18n="ft.tag">Сайты и виджеты, которые продают.</p>
+      <a href="#top" class="logo"><img src="brand/vertux-V-icon.png" width="34" height="34" alt="">Vertux</a>
       <a class="foot-product" href="nexus/" target="_blank" rel="noopener noreferrer">
-        <span class="foot-product-mark">V</span>
-        <span class="foot-product-copy"><b>Vertux Nexus</b><small data-i18n="nexus.footer">Рабочие приложения для бизнеса</small></span>
-        <span class="foot-product-arrow" aria-hidden="true">↗</span>
+        <img src="nexus/demo/icon.svg" alt="" width="32" height="32">
+        <span>Vertux Nexus<small data-en="Business apps">Приложения для бизнеса</small></span>
+        <span aria-hidden="true">↗</span>
       </a>
     </div>
     <div class="foot-col">
-      <div class="foot-label mono" data-i18n="ft.nav">Навигация</div>
-      <a href="#examples" data-i18n="nav.examples">Примеры</a>
-      <a href="#widget" data-i18n="nav.widget">Виджет</a>
-      <a href="#sites" data-i18n="nav.sites">Сайты</a>
-      <a href="#package" data-i18n="nav.pricing">Тарифы</a>
+      <h3 data-en="Studio">Студия</h3>
+      <a data-en="Work" href="#examples">Работы</a>
+      <a data-en="Web design" href="#sites">Разработка</a>
+      <a data-en="AI widget" href="#widget">AI-виджет</a>
+      <a data-en="Pricing" href="#package">Стоимость</a>
+      <a data-en="FAQ" href="#faq">Вопросы</a>
     </div>
-    <div class="foot-col">
-      <div class="foot-label mono" data-i18n="ft.contact">Связь</div>
+    <div class="foot-col contacts">
+      <h3 data-en="Contact">Связь</h3>
       <a href="https://t.me/VertuxManager" target="_blank" rel="noopener">Telegram</a>
-      <a href="#contact" data-i18n="ft.leave">Оставить заявку</a>
+      <a data-en="Send an enquiry" href="#contact">Оставить заявку</a>
       <a href="mailto:vertux.studio@gmail.com">vertux.studio@gmail.com</a>
       <a href="mailto:support@vertux.online">support@vertux.online</a>
       <a href="tel:+79312582979">+7 931 258-29-79</a>
     </div>
-    <div class="foot-col">
-      <div class="foot-label mono" data-i18n="ft.examples">Концепты вживую</div>
-      <a href="demo/norma/" target="_blank" rel="noopener noreferrer" data-i18n="ex.8.name">Норма</a>
+    <div class="foot-col concept-list">
+      <h3 data-en="Sites">Сайты</h3>
+      <a href="demo/norma/" target="_blank" rel="noopener noreferrer" data-en="Norma">Норма</a>
       <a href="https://vladimir-fitness-nine.vercel.app" target="_blank" rel="noopener">V/FORMA</a>
       <a href="https://yadro-restaurant.vercel.app" target="_blank" rel="noopener">ЯДРО</a>
       <a href="https://pulse-saas-ivory.vercel.app" target="_blank" rel="noopener">PULSE</a>
@@ -783,37 +511,25 @@
       <a href="https://weks666.github.io/ferro-lazer/" target="_blank" rel="noopener">ФЕРРО ЛАЗЕР</a>
       <a href="https://sk-avangard-spb.com" target="_blank" rel="noopener">СК АВАНГАРД</a>
     </div>
-    <nav class="foot-col" aria-label="Документы">
-      <div class="foot-label mono">Документы</div>
-      <a href="/nexus/offer.html">Оферта Nexus</a>
-      <a href="/nexus/payment.html">Оплата и возврат</a>
-      <a href="/nexus/privacy.html">Политика конфиденциальности</a>
-      <a href="/nexus/consent.html">Согласие на обработку данных</a>
-    </nav>
+    <div class="foot-col documents">
+      <h3 data-en="Legal">Документы</h3>
+      <a data-en="Nexus terms" href="/nexus/offer.html">Оферта Nexus</a>
+      <a data-en="Payment and refunds" href="/nexus/payment.html">Оплата и возврат</a>
+      <a data-en="Privacy policy" href="/nexus/privacy.html">Политика конфиденциальности</a>
+      <a data-en="Data processing consent" href="/nexus/consent.html">Согласие на обработку данных</a>
+    </div>
   </div>
-  <div class="container footer-bottom mono">© 2026 Vertux · <span data-i18n="ft.made">собрано вручную</span>
-    <span class="footer-legal"><span data-i18n="ft.seller">Самозанятый</span> Носырев Степан Константинович · <span data-i18n="ft.inn">ИНН</span> 781436013120 · <span data-i18n="ft.city">г. Санкт-Петербург</span> · <a href="tel:+79312582979">+7 931 258-29-79</a></span></div>
+  <div class="container footer-bottom">
+    <span>© 2026 Vertux</span>
+    <span class="footer-legal"><span data-en="Stepan Konstantinovich Nosyrev, self-employed">Самозанятый Носырев Степан Константинович</span> · <span data-en="TIN">ИНН</span> 781436013120 · <span data-en="Saint Petersburg">Санкт-Петербург</span> · <a href="tel:+79312582979">+7 931 258-29-79</a></span>
+  </div>
 </footer>
-
-<!-- CHAT WIDGET -->
-<button class="chat-toggle" id="chatToggle" aria-label="Открыть чат">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-</button>
-<div class="chat-window" id="chatWindow">
-  <div class="chat-header">
-    <div class="chat-title"><span class="chat-title-dot"></span><span data-i18n="chat.title">Vertux · бот</span></div>
-    <button class="chat-close" id="chatClose" aria-label="Закрыть">✕</button>
-  </div>
-  <div class="chat-body" id="chatBody"></div>
-  <form class="chat-input-form" id="chatForm" style="display:none;">
-    <input type="text" class="chat-input" id="chatInput" placeholder="Ответ..." autocomplete="off" maxlength="1000">
-    <div class="hp-field" aria-hidden="true"><label>Не заполняйте это поле<input type="text" name="website" id="chatHp" tabindex="-1" autocomplete="off"></label></div>
-    <button type="submit" class="chat-send">→</button>
-  </form>
-  <p class="chat-legal">Отправляя сообщение, вы даёте <a href="/nexus/consent.html" target="_blank" rel="noopener noreferrer">согласие на обработку данных</a>. Не отправляйте пароли и платёжные данные.</p>
-</div>
-
 <script src="legal-forms.js?v=20260917"></script>
-<script src="script.js?v=18"></script>
+<script src="studio-chat.js?v=1"></script>
+<script src="studio-language.js?v=2"></script>
+<script src="script.js?v=20"></script>
+<script src="studio-motion.js?v=2"></script>
+<script src="studio-glass.js?v=2"></script>
+<script src="studio-story.js?v=1"></script>
 </body>
 </html>

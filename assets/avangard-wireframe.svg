@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 874" width="1280" height="874">
+  <title>СК Авангард · схема первого экрана</title>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#d2d2df" fill="none"/></pattern>
+    <pattern id="roof" width="15" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 0V20" stroke="#9297af" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="1280" height="874" fill="#e9e9f1"/>
+  <path fill="url(#grid)" d="M0 0h1280v874H0z"/>
+  <path fill="#f9f9fc" d="M0 0H1280V78H0z"/>
+  <g fill="none" stroke="#646781" stroke-width="3" stroke-linejoin="round">
+    <path d="M59 57V35l19-15 20 15v22zM71 57V41h14v16"/>
+    <path stroke-width="11" d="M112 33H295M112 51H262M384 38H430M467 38H538M576 38H652M681 38H734M764 38H807M898 38H1038"/>
+    <rect x="1056" y="10" width="182" height="56" rx="14"/>
+    <path d="M0 78H1280M0 740H1280"/>
+  </g>
+  <g stroke="#82879e" stroke-width="2.5" fill="#efeff6" stroke-linejoin="round">
+    <path d="M227 730V558L1044 357 1220 567V722L645 756Z"/>
+    <path d="M644 567L1044 357 1191 568V722L644 746Z"/>
+    <path d="M188 565L565 432 1044 345 644 567Z" fill="url(#roof)"/>
+    <path d="M644 567L1044 345 1232 559M661 567L1044 365 1211 558M1044 365V725" fill="none"/>
+    <path d="M220 581H1210M746 511V744M865 454V734M1150 499V724M193 729L644 768 1280 734M418 737V584M284 731V576M664 746V565" fill="none"/>
+    <path d="M777 730V595H838V727ZM930 726V596H972V724ZM1103 724V588H1130V724ZM319 726V591H392V726ZM487 731V587H590V733Z" fill="#d1d4e1"/>
+    <path d="M777 595L838 727M777 730L838 595M930 596L972 724M930 726L972 596M1103 588L1130 724M1103 724L1130 588"/>
+  </g>
+  <g fill="#646781">
+    <rect x="59" y="234" width="199" height="36" rx="18"/>
+    <rect x="269" y="234" width="198" height="36" rx="18"/>
+    <rect x="478" y="234" width="193" height="36" rx="18"/>
+    <path fill="#42455f" d="M59 304H821V365H59ZM59 384H1166V445H59Z"/>
+    <path stroke="#85889f" stroke-width="15" d="M59 496H640M59 529H705M59 561H558M59 593H258"/>
+    <rect x="59" y="644" width="224" height="67" rx="16" fill="#42455f"/>
+    <rect x="300" y="644" width="248" height="67" rx="16" stroke="#42455f" stroke-width="3" fill="#f6f6fc"/>
+    <path d="M59 796H170V820H59ZM287 796H515V820H287ZM594 796H813V820H594Z"/>
+    <path stroke="#85889f" stroke-width="8" d="M59 838H191M287 838H493M594 838H784"/>
+  </g>
+</svg>

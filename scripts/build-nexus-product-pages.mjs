@@ -115,7 +115,12 @@ const pages = [
   {file:'workspace-updates.html',key:'workspace-updates',product:'workspace',sections:true,title:'Обновления Custom Workspace | Vertux Nexus',titleEn:'Custom Workspace updates | Vertux Nexus',description:'Изменения Custom Workspace согласуются с вами; приложение Nexus обновляется общими выпусками.',descriptionEn:'Custom Workspace changes are agreed with you; the Nexus app updates with shared releases.',body:workspaceUpdatesPage({tr})},
   {file:'download.html',key:'download',title:'Скачать Nexus для Windows | Vertux Nexus',titleEn:'Download Nexus for Windows | Vertux Nexus',description:'Установка Nexus для Windows: скачивание, вход и первый запуск Workspace.',descriptionEn:'Nexus for Windows: download, sign in and open your first Workspace.',body:experience.download},
 ];
-for (const page of pages.filter(page => !pricingOnly || page.key === 'plans')) await writeFile(resolve(root,page.file),wrapper(page));
+// Product pages are rebuilt from scratch, information pages already contain the previous assets.
+function withBrandFooter(html) {
+  return html.replace(/<link rel="stylesheet" href="assets\/brand-footer\.css[^"]*"><script defer src="assets\/brand-footer\.js[^"]*"><\/script>/g, '')
+    .replace('</head>', '<link rel="stylesheet" href="assets/brand-footer.css?v=2"><script defer src="assets/brand-footer.js?v=2"></script></head>');
+}
+for (const page of pages.filter(page => !pricingOnly || page.key === 'plans')) await writeFile(resolve(root,page.file),withBrandFooter(wrapper(page)));
 // Share site chrome and background while preserving document/release content.
 for (const file of pricingOnly ? [] : ['security.html','updates.html','offer.html','payment.html','privacy.html','consent.html']) {
   let text=await readFile(resolve(root,file),'utf8');
@@ -138,6 +143,6 @@ for (const file of pricingOnly ? [] : ['security.html','updates.html','offer.htm
   text=text.replace(/<script src="assets\/(?:site|product-site|header-session|experience|reference-effects|site-effects|glass-fold)\.js[^"]*"><\/script>\s*/g,'');
   text=text.replace('</body>','<script src="assets/site.js?v=20260920-navigation"></script>\n<script src="assets/product-site.js?v=20260919a"></script>\n<script src="assets/header-session.js?v=20260917a"></script>\n<script src="assets/experience.js?v=20261104a"></script><script src="assets/reference-effects.js?v=20260920d"></script>\n<script src="assets/site-effects.js?v=20261104c"></script><script src="assets/glass-fold.js?v=20261104i"></script>\n</body>');
   if (file === 'security.html') text = text.replace('assets/site.js?v=20260920-navigation', 'assets/site.js?v=20261218a');
-  await writeFile(resolve(root,file),text);
+  await writeFile(resolve(root,file),withBrandFooter(text));
 }
 console.log(pricingOnly ? 'Built pricing.html only. Other pages and legal documents were preserved.' : `Built ${pages.length} product pages and unified six public information pages. No publication or account changes.`);
